@@ -33,7 +33,7 @@ It is open source under the MIT Non-AI license (see `LICENSE`): MIT, plus no use
   - The person can re-send an invite at most once every 10 minutes.
   - While strict mode is on, the Mac checks in with the server every minute. If the server hears nothing for 3 days, it emails the partner that the blocker stopped. This catches the app being deleted or the blocker being switched off. It also fires if the Mac is simply off for 3 days.
 - **Release:** a signed and notarized `.dmg` on the GitHub Releases page, built by GitHub when a version is tagged.
-- **Not in v1:** schedules, time limits, pause, Mac app blocking, iPhone, accounts, analytics, light theme.
+- **Not in v1:** schedules, time limits, pause, Mac app blocking, iPhone, accounts, analytics in the app, light theme.
 
 ## 3. Architecture
 
@@ -115,9 +115,9 @@ The Mac app checks every Approve itself: it must be signed with the partner's pa
 
 ## 10. Don'ts
 
-- Don't commit secrets: the Resend key, Cloudflare tokens, `.dev.vars`, signing certificates (`*.p12`).
-- Don't add analytics or tracking of any kind.
-- Don't add network calls other than to our own server.
+- Don't commit secrets: the Resend key, Cloudflare API tokens, `.dev.vars`, signing certificates (`*.p12`).
+- Don't track people: no cookies, nothing that identifies a person. The only analytics is Cloudflare Web Analytics on the website, which counts visits. Its token in `site/index.html` is public on purpose.
+- Don't add network calls from the app other than to our own server.
 - Don't add dependencies without a reason in the PR description.
 - Don't skip or disable tests.
 

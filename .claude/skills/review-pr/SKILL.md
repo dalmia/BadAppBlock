@@ -54,8 +54,8 @@ You are reviewing for the code owners, who read at a PM level. Be precise and sh
 - The server gets the email sender passed in.
 
 **E. Safety and scope**
-- No secrets: the Resend key, Cloudflare tokens, `.dev.vars`, `*.p12`.
-- No network calls other than to our own server. No analytics or tracking.
+- No secrets: the Resend key, Cloudflare API tokens, `.dev.vars`, `*.p12`.
+- No network calls from the app other than to our own server. Nothing that tracks people: no cookies, nothing that identifies a person. The only analytics is Cloudflare Web Analytics on the website, and its token in `site/index.html` is public on purpose.
 - New dependencies have a reason in the PR.
 - No features outside `AGENTS.md` §2.
 
