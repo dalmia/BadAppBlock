@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Blocks tab</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 360px; height: 560px; box-sizing: border-box; background: #0E1220; color: #F2F4FA; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 14px; padding: 16px">
+  <nav aria-label="Tabs" style="display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: #1A2034; border: 1px solid #2A3150">
+    <a href="Main.dc.html" aria-current="page" style="flex: 1; height: 32px; border-radius: 7px; background: #2F62F0; color: #FFFFFF; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-decoration: none">Blocks</a>
+    <a href="Strict.dc.html" style="flex: 1; height: 32px; border-radius: 7px; color: #A9B0C6; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-decoration: none">Strict mode</a>
+  </nav>
+
+  <div style="display: flex; flex-direction: column; gap: 8px; flex-grow: 1">
+    <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+      <div style="flex-grow: 1; border: 1px dashed #2A3150; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #A9B0C6; font-size: 14px">No blocks yet</div>
+    </sc-if>
+    <sc-for list="{{blocks}}" as="b" hint-placeholder-count="3">
+      <div style="display: flex; align-items: center; gap: 12px; background: #1A2034; border: 1px solid #2A3150; border-radius: 12px; padding: 12px 14px">
+        <a href="EditBlock.dc.html" style="flex-grow: 1; min-width: 0; color: #F2F4FA; text-decoration: none">
+          <div style="font-size: 15px; font-weight: 600">{{b.name}}</div>
+          <div style="font-size: 13px; color: #A9B0C6; margin-top: 2px">{{b.count}}</div>
+        </a>
+        <button aria-label="{{b.label}}" aria-pressed="{{b.on}}" disabled="{{strict}}" style="width: 42px; height: 24px; border-radius: 12px; border: none; background: {{b.track}}; position: relative; flex-shrink: 0; opacity: {{dim}}; padding: 0">
+          <span style="position: absolute; top: 3px; left: {{b.knob}}; width: 18px; height: 18px; border-radius: 9px; background: #FFFFFF"></span>
+        </button>
+      </div>
+    </sc-for>
+  </div>
+
+  <a href="EditBlock.dc.html" style="height: 44px; border-radius: 10px; background: #2F62F0; color: #FFFFFF; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-decoration: none; opacity: {{dim}}">New block</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":["Three blocks","No blocks yet","One block","After deleting a block","Strict mode on"],"default":"Three blocks"},"$preview":{"width":360,"height":560}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const st=this.props.state ?? 'Three blocks';
+    const strict=st==='Strict mode on';
+    const all=[{name:'Study time',n:4,on:true},{name:'Social media',n:6,on:true},{name:'News',n:3,on:false}];
+    const raw=st==='No blocks yet'?[]:st==='One block'?all.slice(0,1):st==='After deleting a block'?all.slice(1):all;
+    const blocks=raw.map(b=>({name:b.name,count:b.n+' websites',on:b.on,track:b.on?'#2F62F0':'#3A4260',knob:b.on?'21px':'3px',label:b.name+' on or off'}));
+    return {strict,dim:strict?0.45:1,blocks,empty:!raw.length};
+  }
+}
+</script>
+</body>
+</html>

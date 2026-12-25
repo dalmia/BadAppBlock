@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>6 · Delete block tapped: question on top of the window</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+button,input{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 480px; height: 560px; box-sizing: border-box; background: #0E1220; color: #F2F4FA; font-family: Inter, system-ui, sans-serif; position: relative"><div style="height: 100%; box-sizing: border-box; padding: 16px; display: flex; flex-direction: column; gap: 14px"><nav style="display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: #1A2034; border: 1px solid #2A3150"><span style="flex: 1; height: 32px; border-radius: 7px; background: #2F62F0; color: #FFFFFF; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center">Blocks</span><span style="flex: 1; height: 32px; border-radius: 7px; color: #A9B0C6; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center">Strict mode</span></nav><input value="Study time" aria-label="Block name" style="height: 42px; border-radius: 10px; border: 1px solid #2A3150; background: #1A2034; color: #F2F4FA; font-size: 16px; font-weight: 600; padding: 0 12px"><div style="flex-grow: 1"></div><div style="display: flex; gap: 8px"><button style="flex: 1; height: 42px; border-radius: 10px; border: 1px solid #2A3150; background: transparent; color: #FF8A8A; font-size: 14px; font-weight: 600">Delete</button><button style="flex: 1; height: 42px; border-radius: 10px; border: none; background: #2F62F0; color: #FFFFFF; font-size: 14px; font-weight: 600">Save</button></div></div><div style="position: absolute; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; padding: 28px"><div style="width: 100%; box-sizing: border-box; background: #1A2034; border: 1px solid #5A2A33; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px"><div style="font-size: 16px; font-weight: 600">Delete Study time?</div><div style="display: flex; gap: 8px"><button style="flex: 1; height: 42px; border-radius: 10px; border: 1px solid #2A3150; background: transparent; color: #F2F4FA; font-size: 14px; font-weight: 600">Cancel</button><button style="flex: 1; height: 42px; border-radius: 10px; border: none; background: #D93B3B; color: #FFFFFF; font-size: 14px; font-weight: 600">Delete</button></div></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":480,"height":560}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

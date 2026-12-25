@@ -20,6 +20,8 @@
 
 If it blocks you, don't work around it. Tell the person you are working with.
 
+`.claude/hooks/ui-mockup-gate.sh` runs before and after every edit or command. The first time a session touches a screen file (`mac/App/Views.swift`, `mac/App/App.swift`, `server/src/app.js`), it asks the person to confirm the mockup was approved. Never ask them to allow it unless they have approved a drawn mockup of that change.
+
 ### Style of replies
 
 - Short, plain, PM-level. Lead with the answer.

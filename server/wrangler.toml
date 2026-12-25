@@ -1,0 +1,12 @@
+name = "badappblock"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Secrets, set with `npx wrangler secret put GMAIL_USER` and `npx wrangler secret put GMAIL_APP_PASSWORD`.
+
+[[kv_namespaces]]
+binding = "KV"
+id = "c527c1496baa4c7fb649097c3f5b171b"
+
+[triggers]
+crons = ["0 * * * *"]

@@ -22,6 +22,8 @@ It is open source (MIT, see `LICENSE`).
   - The person types a partner email and taps Invite. The partner gets an email with Accept and Decline.
   - Tapping Accept opens a page from our server. The partner's phone asks for their fingerprint (or face, or screen lock) once. This saves a passkey for them on our server.
   - Only after Accept are they the partner. While the invite waits, the tab shows Pending. If they decline, it shows Declined. Once accepted, no status is shown.
+  - After an invite is sent, the email box is locked and shows the address that was sent. It unlocks when Resend is allowed again, so a typo can be fixed.
+  - While strict mode is off, the partner can be removed (it asks to confirm first), so someone else can be invited.
 - **Strict mode:**
   - Can only be turned on once a partner has accepted.
   - While it is on, no block can be added, edited, deleted or switched on or off, the partner cannot be changed, and strict mode itself cannot be switched off. Locked controls are shown greyed out.
@@ -39,7 +41,7 @@ It is open source (MIT, see `LICENSE`).
 |---|---|---|
 | `mac/` | The Xcode project: the menu bar app and the filter system extension | Screens call `mac/Core` for every rule |
 | `mac/Core` | A local Swift package with the rules that need no Apple frameworks: does this hostname match a block, may this change happen under strict mode | No `AppKit`, `SwiftUI` or `NetworkExtension` imports. Tested with `swift test` |
-| `server/` | The Cloudflare Worker, plain JavaScript. It sends the partner emails, serves the Accept and Approve pages, saves the partner's passkey, and stores invite and unlock state in Workers KV | The email sender is passed in, so tests use a fake sender. Tested with `node --test` |
+| `server/` | The Cloudflare Worker, plain JavaScript. It sends the partner emails, serves the Accept and Approve pages and the blocked-site quote page (`/blocked#<site>`, quotes in `server/src/quotes.js`), saves the partner's passkey, and stores invite and unlock state in Workers KV | The email sender is passed in, so tests use a fake sender. Tested with `node --test` |
 | `design/` | Design system and approved mockups | Owned by the code owners. The source of truth for every screen |
 
 The server sends the partner emails from the person's own Gmail, using a Google app password. The app password lives in Cloudflare secrets, never in the repo.
@@ -79,6 +81,7 @@ The Mac app checks every Approve itself: it must be signed with the partner's pa
 
 - Source of truth: `design/` (the design system and `design/mockups/<feature>/`).
 - **Mockups first.** Any screen you show for review goes through the `feature-mockups` skill. No UI code until one of the code owners approves the mockups.
+- **Enforced on every pull request:** `scripts/check-ui-mockups.sh` fails when screen files change without a line `Approved by <name> on <date>` added under `design/mockups/`. Small tweaks described in chat count too: draw them first.
 - That includes the menu bar window, the partner emails and the Accept and Approve pages.
 - **Dark only.** There is no light theme.
 - **Visual, not wordy:** short labels on buttons, switches for on and off, a coloured dot and one word for a status. No explaining sentences.
@@ -87,6 +90,11 @@ The Mac app checks every Approve itself: it must be signed with the partner's pa
   - No full stop on one-liners.
   - Never expose internal rules (e.g. how often the app checks).
 - **Contrast:** high everywhere. No low-contrast gray text.
+- **Every button that waits on something** (the server, a browser) shows a spinner in place of its label from the click until the answer, and stays the same width. Then the result shows: a status dot, or a red "Not sent" for a few seconds when it failed. Never leave a click with no visible effect.
+- **A button that is disabled for a while says when it works again**, counting down: `Resend in 9:41`. Never a greyed-out button with no reason.
+- **Window width:** the menu bar window and the app window are 480 wide.
+- **Every button, switch and clickable row shows the hand pointer** on hover (`.handCursor()`).
+- **Confirm questions** (Delete block, Remove partner) appear on top of the whole window with the rest dimmed (`ConfirmBox`), never below the content.
 
 ## 8. Git and PR rules
 

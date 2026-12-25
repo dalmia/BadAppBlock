@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Blocks tab: edit a block</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+button,input{font-family:inherit}
+button{cursor:pointer}
+input::placeholder{color:#8A92AA}
+</style>
+</helmet>
+<div style="width: 360px; height: 560px; box-sizing: border-box; background: #0E1220; color: #F2F4FA; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 14px; padding: 16px">
+  <nav aria-label="Tabs" style="display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: #1A2034; border: 1px solid #2A3150">
+    <a href="Main.dc.html" aria-current="page" style="flex: 1; height: 32px; border-radius: 7px; background: #2F62F0; color: #FFFFFF; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-decoration: none">Blocks</a>
+    <a href="Strict.dc.html" style="flex: 1; height: 32px; border-radius: 7px; color: #A9B0C6; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-decoration: none">Strict mode</a>
+  </nav>
+
+  <div style="display: flex; align-items: center; gap: 12px">
+    <input aria-label="Block name" placeholder="Block name" value="{{name}}" style="flex-grow: 1; min-width: 0; height: 42px; box-sizing: border-box; border-radius: 10px; border: 1px solid #2A3150; background: #1A2034; color: #F2F4FA; font-size: 16px; font-weight: 600; padding: 0 12px">
+    <button aria-label="Block on or off" aria-pressed="{{on}}" style="width: 42px; height: 24px; border-radius: 12px; border: none; background: {{track}}; position: relative; padding: 0; flex-shrink: 0">
+      <span style="position: absolute; top: 3px; left: {{knob}}; width: 18px; height: 18px; border-radius: 9px; background: #FFFFFF"></span>
+    </button>
+  </div>
+
+  <div style="display: flex; gap: 8px">
+    <input aria-label="Add a website" placeholder="youtube.com" value="{{typed}}" style="flex-grow: 1; min-width: 0; height: 42px; box-sizing: border-box; border-radius: 10px; border: 1px solid {{inputLine}}; background: #1A2034; color: #F2F4FA; font-size: 15px; padding: 0 12px">
+    <button style="width: 64px; height: 42px; border-radius: 10px; border: none; background: #2F62F0; color: #FFFFFF; font-size: 14px; font-weight: 600">Add</button>
+  </div>
+
+  <div style="flex-grow: 1; min-height: 0; display: flex; flex-direction: column">
+    <sc-if value="{{notEmpty}}" hint-placeholder-val="{{ true }}">
+      <div style="background: #1A2034; border: 1px solid #2A3150; border-radius: 12px; overflow: hidden">
+        <sc-for list="{{sites}}" as="w" hint-placeholder-count="4">
+          <div style="display: flex; align-items: center; height: 44px; padding: 0 4px 0 14px; border-top: {{w.border}}">
+            <span style="flex-grow: 1; font-size: 15px">{{w.host}}</span>
+            <button aria-label="{{w.label}}" style="width: 36px; height: 36px; border-radius: 8px; border: none; background: transparent; color: #A9B0C6; font-size: 20px; line-height: 1">×</button>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{askDelete}}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; flex-direction: column; gap: 10px; background: #1A2034; border: 1px solid #5A2A33; border-radius: 12px; padding: 14px">
+      <div style="font-size: 15px; font-weight: 600">Delete Study time?</div>
+      <div style="display: flex; gap: 8px">
+        <button style="flex: 1; height: 42px; border-radius: 10px; border: 1px solid #2A3150; background: transparent; color: #F2F4FA; font-size: 14px; font-weight: 600">Cancel</button>
+        <button style="flex: 1; height: 42px; border-radius: 10px; border: none; background: #D93B3B; color: #FFFFFF; font-size: 14px; font-weight: 600">Delete</button>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{noAsk}}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; gap: 8px">
+      <button style="flex: 1; height: 42px; border-radius: 10px; border: 1px solid #2A3150; background: transparent; color: #FF8A8A; font-size: 14px; font-weight: 600">Delete</button>
+      <a href="Main.dc.html" style="flex: 1; height: 42px; border-radius: 10px; background: #2F62F0; color: #FFFFFF; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-decoration: none">Save</a>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":["Block with websites","New block","Website typed wrong","Delete tapped"],"default":"Block with websites"},"$preview":{"width":360,"height":560}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s=this.props.state ?? 'Block with websites';
+    const isNew=s==='New block';
+    const err=s==='Website typed wrong';
+    const list=isNew?[]:['youtube.com','reddit.com','x.com','netflix.com'];
+    const on=!isNew;
+    return {name:isNew?'':'Study time',on,track:on?'#2F62F0':'#3A4260',knob:on?'21px':'3px',
+      typed:err?'youtube':'',inputLine:err?'#FF8A8A':'#2A3150',
+      notEmpty:!!list.length,askDelete:s==='Delete tapped',noAsk:s!=='Delete tapped',
+      sites:list.map((h,i)=>({host:h,label:'Remove '+h,border:i?'1px solid #2A3150':'none'}))};
+  }
+}
+</script>
+</body>
+</html>
