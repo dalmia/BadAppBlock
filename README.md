@@ -29,7 +29,7 @@ Bad App Block adds a network filter to your Mac. The filter checks which website
 
 Your list of blocked sites stays on your Mac. The server only sends the emails to your partner and keeps their passkey.
 
-It needs two permissions, and macOS asks for each one:
+It needs two permissions:
 
 - **Filter network content.** Switch it on in System Settings, then click Allow. This is the filter that blocks sites. It only sees which website a connection goes to, never what is on the page.
 - **Control your browsers.** Lets the app swap a blocked tab in Safari, Chrome, Arc, Edge or Brave for a quote. Without it, or in other browsers, a blocked tab just does not load.
