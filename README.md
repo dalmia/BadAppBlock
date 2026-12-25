@@ -16,12 +16,12 @@ macOS 14 or later.
 
 ## Install
 
-1. [Download Bad App Block for Mac](https://github.com/dalmia/BadAppBlock/releases/latest/download/BadAppBlock.dmg) and open it. Allow it when macOS asks. A shield icon shows up in the menu bar at the top of your screen.
-2. Click the shield, then **New block**. Give it a name, type a website such as `youtube.com` and click **Add**. Switch the block on and click **Save**.
+1. [Download Bad App Block for Mac](https://github.com/dalmia/BadAppBlock/releases/latest/download/BadAppBlock.dmg). Allow it when macOS asks whether to open an app downloaded from the internet.
+2. Create a new block and add the websites you want to block, such as `youtube.com`.
 3. Open any of the websites. They will be blocked.
-4. Pick a friend to be your partner. In the **Strict mode** tab, type their email and click **Invite**. They accept from the email, with their fingerprint.
-5. Once they accept, switch on strict mode. Now you cannot change, delete or switch off any block on your own.
-6. To change anything, click **Ask to unlock**. Your partner gets an email, and only they can approve it, with their fingerprint.
+4. Pick an accountability partner and send an invite to their email in the **Strict mode** tab.
+5. Once they accept, switch on `Strict Mode`. Now you cannot change, delete or switch off any block on your own.
+6. To change anything, click `Ask to unlock`. Your partner gets an email. Once they approve it, you will be able to make the changes.
 
 ## How it works
 
