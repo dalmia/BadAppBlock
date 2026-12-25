@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Email to the partner</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 560px; height: 220px; box-sizing: border-box; background: #0E1220; color: #F2F4FA; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; justify-content: center; gap: 22px; padding: 32px">
+  <h1 style="margin: 0; font-size: 22px; font-weight: 700; line-height: 1.3">{{subject}}</h1>
+  <sc-if value="{{hasButtons}}" hint-placeholder-val="{{ true }}">
+  <div style="display: flex; gap: 10px">
+    <a href="AppApprove.dc.html" style="width: 140px; height: 46px; border-radius: 10px; background: #2F62F0; color: #FFFFFF; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-decoration: none">{{yes}}</a>
+    <a href="AppApprove.dc.html" style="width: 140px; height: 46px; border-radius: 10px; border: 1px solid #2A3150; color: #F2F4FA; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-decoration: none">{{no}}</a>
+  </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":["Invite","Unlock request","Blocker stopped"],"default":"Invite"},"$preview":{"width":560,"height":220}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const st=this.props.state ?? 'Invite';
+    if(st==='Blocker stopped') return {subject:'Aman’s blocker stopped',yes:'',no:'',hasButtons:false};
+    return st==='Invite'
+      ?{subject:'Aman wants you as their accountability partner',yes:'Accept',no:'Decline',hasButtons:true}
+      :{subject:'Aman wants to turn off strict mode',yes:'Approve',no:'Deny',hasButtons:true};
+  }
+}
+</script>
+</body>
+</html>
