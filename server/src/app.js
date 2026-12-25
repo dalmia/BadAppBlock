@@ -158,7 +158,15 @@ const UNLOCK_RUN = `async (ok) => {
 
 export function createApp({ kv, sendEmail: deliver, now, randomToken, alertEmail }) {
   // Tells the owner, if an address is set, that a limit is near or was hit.
-  const warn = (subject, body) => alertEmail && deliver({ fromName: 'BadAppBlock', to: alertEmail, subject, html: `<p>${esc(body)}</p>` })
+  // A warning that fails to send must never fail the request that triggered it.
+  async function warn(subject, body) {
+    if (!alertEmail) return
+    try {
+      await deliver({ fromName: 'BadAppBlock', to: alertEmail, subject, html: `<p>${esc(body)}</p>` })
+    } catch (e) {
+      console.error('Warning email to the owner failed', e)
+    }
+  }
 
   // Sends one email and counts it, so the owner hears before Resend's daily limit is reached.
   async function sendEmail(mail) {
@@ -166,7 +174,11 @@ export function createApp({ kv, sendEmail: deliver, now, randomToken, alertEmail
     const key = `count:sent:${Math.floor(now() / DAY)}`
     const sent = (Number(await kv.get(key)) || 0) + 1
     await kv.put(key, String(sent), { expirationTtl: 2 * 24 * 60 * 60 })
-    if (sent === WARN_AT_EMAILS_PER_DAY) await warn('BadAppBlock: 80 of today’s 100 emails sent', 'Resend has sent 80/100 emails today. Upgrade to send more.')
+    const warned = `warned:day:${Math.floor(now() / DAY)}`
+    if (sent >= WARN_AT_EMAILS_PER_DAY && !(await kv.get(warned))) {
+      await kv.put(warned, '1', { expirationTtl: 2 * 24 * 60 * 60 })
+      await warn('BadAppBlock: 80 of today’s 100 emails sent', 'Resend has sent 80/100 emails today. Upgrade to send more.')
+    }
   }
 
   const load = async (key) => JSON.parse((await kv.get(key)) ?? 'null')

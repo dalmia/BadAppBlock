@@ -6,7 +6,7 @@ const HOUR = 60 * 60 * 1000
 const DAY = 24 * HOUR
 const MAC = { deviceId: 'mac-1', deviceSecret: 'secret-1' }
 
-function setup({ alertEmail } = {}) {
+function setup({ alertEmail, ownerMailFails } = {}) {
   const store = new Map()
   const kv = {
     get: async (k) => store.get(k) ?? null,
@@ -22,7 +22,10 @@ function setup({ alertEmail } = {}) {
   let n = 0
   const app = createApp({
     kv,
-    sendEmail: async (m) => void sent.push(m),
+    sendEmail: async (m) => {
+      if (ownerMailFails && m.to === alertEmail) throw new Error('Resend refused')
+      sent.push(m)
+    },
     now: () => time,
     randomToken: () => `tok${++n}`,
     alertEmail,
@@ -451,4 +454,16 @@ test('no warning is sent when no owner address is set', async () => {
   const s = setup()
   for (let i = 1; i <= 21; i++) await s.call('/invite', { deviceId: `mac-${i}`, deviceSecret: 's', ownerName: 'A', partnerEmail: `p${i}@example.com` })
   assert.equal(s.sent.length, 20)
+})
+
+test('an invite still works when the warning email to the owner fails', async () => {
+  const s = setup({ alertEmail: 'owner@example.com', ownerMailFails: true })
+  const inviteFrom = (i) => s.call('/invite', { deviceId: `mac-${i}`, deviceSecret: 's', ownerName: 'A', partnerEmail: `p${i}@example.com` })
+  s.advance(DAY - (s.now() % DAY) + HOUR)
+  for (let i = 1; i <= 80; i++) {
+    if (i % 20 === 1 && i > 1) s.advance(HOUR)
+    assert.equal((await inviteFrom(i)).status, 200)
+  }
+  for (let i = 81; i <= 100; i++) await inviteFrom(i)
+  assert.equal((await inviteFrom(101)).status, 429)
 })
