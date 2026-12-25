@@ -223,11 +223,11 @@ test('deny marks the unlock denied and a new unlock can be asked straight away',
   assert.equal((await s.call('/unlock', { ...MAC, challenge: 'chal-2' })).status, 200)
 })
 
-test('the blocker stopped email is sent once after 24 hours of silence and not before', async () => {
+test('the blocker stopped email is sent once after 3 days of silence and not before', async () => {
   const s = setup()
   await s.strictWithPartner()
   const before = s.sent.length
-  s.advance(23 * HOUR)
+  s.advance(71 * HOUR)
   await s.app.scheduled()
   assert.equal(s.sent.length, before)
 
@@ -246,11 +246,11 @@ test('the blocker stopped email is sent once after 24 hours of silence and not b
 test('after the Mac checks in again the blocker stopped email can be sent again', async () => {
   const s = setup()
   await s.strictWithPartner()
-  s.advance(25 * HOUR)
+  s.advance(73 * HOUR)
   await s.app.scheduled()
   const after = s.sent.length
   await s.status(true)
-  s.advance(25 * HOUR)
+  s.advance(73 * HOUR)
   await s.app.scheduled()
   assert.equal(s.sent.length, after + 1)
 })
@@ -260,7 +260,7 @@ test('no blocker stopped email is sent when strict mode is off', async () => {
   await s.accept()
   await s.status(false)
   const before = s.sent.length
-  s.advance(48 * HOUR)
+  s.advance(73 * HOUR)
   await s.app.scheduled()
   assert.equal(s.sent.length, before)
 })
