@@ -4,4 +4,4 @@ DEVELOPMENT_TEAM = 25F66SJG8Z
 // A unique app ID you own. The blocker uses this ID plus ".filter".
 BUNDLE_ID = com.dalmia.badappblock
 // The address of your server on Cloudflare (see server/).
-SERVER_URL = https:/$()/badappblock.badappblock-server.workers.dev
+SERVER_URL = https:/$()/app.badappblock.org
