@@ -6,8 +6,7 @@ compatibility_date = "2026-12-01"
 
 [[kv_namespaces]]
 binding = "KV"
-# `npx wrangler kv namespace create KV` prints the id to put here.
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+id = "c527c1496baa4c7fb649097c3f5b171b"
 
 [triggers]
 crons = ["0 * * * *"]

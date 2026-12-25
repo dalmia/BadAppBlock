@@ -1,2 +1,2 @@
-// The address of the BadAppBlock server. Replaced with the real address after the server is deployed.
-SERVER_URL = https:/$()/badappblock.example.workers.dev
+// The address of the BadAppBlock server on Cloudflare.
+SERVER_URL = https:/$()/badappblock.badappblock-server.workers.dev
