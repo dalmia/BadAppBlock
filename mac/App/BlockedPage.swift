@@ -56,10 +56,10 @@ final class BlockedPage: NSObject, AppIPC, @unchecked Sendable {
       else { return }
       parts.fragment = site
       guard let url = parts.url else { return }
-      DispatchQueue.main.async {
-        if !Self.replaceTab(site: site, browser: browser, with: url) {
-          NSWorkspace.shared.open(url)
-        }
+      // Runs on this queue, not the main one, so the menu bar window never freezes while a
+      // browser takes its time to answer.
+      if !Self.replaceTab(site: site, browser: browser, with: url) {
+        DispatchQueue.main.async { NSWorkspace.shared.open(url) }
       }
     }
   }
@@ -73,9 +73,10 @@ final class BlockedPage: NSObject, AppIPC, @unchecked Sendable {
   /// Loads the blocked page into every tab of the browser that shows the blocked site.
   /// The first time, macOS asks the person to let BadAppBlock control that browser.
   /// False if the browser cannot be controlled, permission was refused, or no tab matched.
-  @MainActor private static func replaceTab(site: String, browser: String, with url: URL) -> Bool {
+  private static func replaceTab(site: String, browser: String, with url: URL) -> Bool {
     guard scriptable.contains(browser) else { return false }
     let source = """
+      with timeout of 5 seconds
       tell application id "\(browser)"
         set found to false
         repeat with w in windows
@@ -89,6 +90,7 @@ final class BlockedPage: NSObject, AppIPC, @unchecked Sendable {
         end repeat
         return found
       end tell
+      end timeout
       """
     var error: NSDictionary?
     let result = NSAppleScript(source: source)?.executeAndReturnError(&error)
