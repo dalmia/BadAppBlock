@@ -4,47 +4,43 @@ import SwiftUI
 @main
 struct BadAppBlockApp: App {
   @NSApplicationDelegateAdaptor private var delegate: AppDelegate
-  @State private var model = Model()
 
   var body: some Scene {
     MenuBarExtra("BadAppBlock", systemImage: "shield.lefthalf.filled") {
       RootView()
-        .environment(model)
+        .environment(delegate.model)
         .preferredColorScheme(.dark)
     }
     .menuBarExtraStyle(.window)
   }
 }
 
-/// Opening the app from Spotlight or Finder shows its menu bar window, whether it was running or not.
-final class AppDelegate: NSObject, NSApplicationDelegate {
+/// Opening the app from Spotlight or Finder shows the same screen as a normal window,
+/// whether it was running or not. A crowded menu bar can hide the menu bar icon.
+@MainActor final class AppDelegate: NSObject, NSApplicationDelegate {
+  let model = Model()
+  private var window: NSWindow?
+
   func applicationDidFinishLaunching(_ notification: Notification) {
-    // The menu bar icon appears a moment after launch.
-    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { Self.openMenuBarWindow() }
+    showWindow()
   }
 
   func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
-    Self.openMenuBarWindow()
+    showWindow()
     return false
   }
 
-  /// SwiftUI has no call to open a menu bar window, so click the app's own menu bar icon.
-  @MainActor static func openMenuBarWindow() {
+  private func showWindow() {
+    if window == nil {
+      let content = RootView().environment(model).preferredColorScheme(.dark)
+      let window = NSWindow(contentViewController: NSHostingController(rootView: content))
+      window.title = "BadAppBlock"
+      window.styleMask = [.titled, .closable]
+      window.isReleasedWhenClosed = false
+      window.center()
+      self.window = window
+    }
     NSApp.activate()
-    for window in NSApp.windows where window.className.contains("NSStatusBarWindow") {
-      if let button = statusButton(in: window.contentView) {
-        button.performClick(nil)
-        return
-      }
-    }
-  }
-
-  @MainActor private static func statusButton(in view: NSView?) -> NSStatusBarButton? {
-    guard let view else { return nil }
-    if let button = view as? NSStatusBarButton { return button }
-    for child in view.subviews {
-      if let button = statusButton(in: child) { return button }
-    }
-    return nil
+    window?.makeKeyAndOrderFront(nil)
   }
 }
