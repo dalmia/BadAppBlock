@@ -1,5 +1,48 @@
+import AppKit
 import Core
 import SwiftUI
+
+extension View {
+  /// Every clickable thing shows the hand pointer.
+  func handCursor() -> some View {
+    onHover { inside in
+      if inside { NSCursor.pointingHand.push() } else { NSCursor.pop() }
+    }
+  }
+}
+
+/// A question that needs a yes before something is deleted or removed.
+struct Confirm {
+  let title: String
+  let label: String
+  let action: () -> Void
+}
+
+/// The question, on top of the whole window, with the rest dimmed.
+struct ConfirmBox: View {
+  let confirm: Confirm
+  let close: () -> Void
+
+  var body: some View {
+    ZStack {
+      Color.black.opacity(0.6).onTapGesture(perform: close)
+      VStack(alignment: .leading, spacing: 14) {
+        Text(confirm.title).font(.system(size: 16, weight: .semibold))
+        HStack(spacing: 8) {
+          Button("Cancel", action: close).buttonStyle(OutlineButton())
+          Button(confirm.label) {
+            confirm.action()
+            close()
+          }
+          .buttonStyle(FilledButton(fill: Color(hex: 0xD93B3B)))
+        }
+      }
+      .padding(18)
+      .box(.card, radius: 14, line: Color(hex: 0x5A2A33))
+      .padding(28)
+    }
+  }
+}
 
 // Colours from design/mockups/v1/index.md.
 extension Color {
@@ -38,6 +81,7 @@ struct FilledButton: ButtonStyle {
       .frame(maxWidth: .infinity, minHeight: height, maxHeight: height)
       .background(fill, in: RoundedRectangle(cornerRadius: 10))
       .contentShape(Rectangle())
+      .handCursor()
   }
 }
 
@@ -50,6 +94,7 @@ struct OutlineButton: ButtonStyle {
       .frame(maxWidth: .infinity, minHeight: 42, maxHeight: 42)
       .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color.line))
       .contentShape(Rectangle())
+      .handCursor()
   }
 }
 
@@ -71,6 +116,7 @@ struct Switch: View {
         }
     }
     .buttonStyle(.plain)
+    .handCursor()
     .accessibilityLabel(label)
     .accessibilityValue(isOn ? "On" : "Off")
   }
@@ -120,6 +166,7 @@ struct RootView: View {
   enum Tab { case blocks, strict }
   @State private var tab = Tab.blocks
   @State private var editing: Block?
+  @State private var confirm: Confirm?
 
   var body: some View {
     VStack(spacing: 14) {
@@ -132,14 +179,17 @@ struct RootView: View {
 
       switch (tab, editing) {
       case (.blocks, nil): BlocksView(editing: $editing)
-      case (.blocks, let block?): EditBlockView(draft: block, editing: $editing)
-      case (.strict, _): StrictView()
+      case (.blocks, let block?): EditBlockView(draft: block, editing: $editing, confirm: $confirm)
+      case (.strict, _): StrictView(confirm: $confirm)
       }
     }
     .padding(16)
     .frame(width: 480, height: 560)
     .background(Color.bg)
     .foregroundStyle(Color.ink)
+    .overlay {
+      if let confirm { ConfirmBox(confirm: confirm) { self.confirm = nil } }
+    }
   }
 
   private func tabButton(_ title: String, _ value: Tab) -> some View {
@@ -155,6 +205,7 @@ struct RootView: View {
         .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
+    .handCursor()
   }
 }
 
@@ -193,6 +244,7 @@ struct BlocksView: View {
                   .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .handCursor()
                 Switch(isOn: block.isOn, label: "\(block.name) on or off") {
                   model.toggleBlock(block.id)
                 }
@@ -224,7 +276,7 @@ struct EditBlockView: View {
   @Binding var editing: Block?
   @State private var typed = ""
   @State private var invalid = false
-  @State private var askDelete = false
+  @Binding var confirm: Confirm?
 
   var body: some View {
     HStack(spacing: 12) {
@@ -259,6 +311,7 @@ struct EditBlockView: View {
                   .contentShape(Rectangle())
               }
               .buttonStyle(.plain)
+              .handCursor()
               .accessibilityLabel("Remove \(site)")
             }
             .padding(.leading, 14)
@@ -271,35 +324,28 @@ struct EditBlockView: View {
     }
     .frame(maxHeight: .infinity, alignment: .top)
 
-    if askDelete {
-      VStack(alignment: .leading, spacing: 10) {
-        Text("Delete \(draft.name)?").font(.system(size: 15, weight: .semibold))
-        HStack(spacing: 8) {
-          Button("Cancel") { askDelete = false }.buttonStyle(OutlineButton())
-          Button("Delete") {
+    let isNew = !model.state.blocks.contains { $0.id == draft.id }
+    let blank = draft.name.trimmingCharacters(in: .whitespaces).isEmpty
+    HStack(spacing: 8) {
+      // A new block is not saved yet, so there is nothing to confirm.
+      Button("Delete") {
+        if isNew {
+          editing = nil
+        } else {
+          confirm = Confirm(title: "Delete \(draft.name)?", label: "Delete") {
             model.deleteBlock(draft.id)
             editing = nil
           }
-          .buttonStyle(FilledButton(fill: Color(hex: 0xD93B3B)))
         }
       }
-      .padding(14)
-      .box(.card, radius: 12, line: Color(hex: 0x5A2A33))
-    } else {
-      let isNew = !model.state.blocks.contains { $0.id == draft.id }
-      let blank = draft.name.trimmingCharacters(in: .whitespaces).isEmpty
-      HStack(spacing: 8) {
-        // A new block is not saved yet, so there is nothing to confirm.
-        Button("Delete") { if isNew { editing = nil } else { askDelete = true } }
-          .buttonStyle(OutlineButton(ink: .no))
-        Button("Save") {
-          model.saveBlock(draft)
-          editing = nil
-        }
-        .buttonStyle(FilledButton())
-        .disabled(blank)
-        .opacity(blank ? 0.45 : 1)
+      .buttonStyle(OutlineButton(ink: .no))
+      Button("Save") {
+        model.saveBlock(draft)
+        editing = nil
       }
+      .buttonStyle(FilledButton())
+      .disabled(blank)
+      .opacity(blank ? 0.45 : 1)
     }
   }
 
@@ -321,7 +367,7 @@ struct StrictView: View {
   @State private var sending = false
   @State private var notSent = false
   @State private var asking = false
-  @State private var askRemove = false
+  @Binding var confirm: Confirm?
 
   var body: some View {
     let state = model.state
@@ -333,17 +379,24 @@ struct StrictView: View {
         Spacer()
         if notSent {
           Dot(text: "Not sent", color: .no)
-        } else if state.partnerStatus != .none && state.canChangePartner && !askRemove {
+        } else if state.partnerStatus != .none && state.canChangePartner {
           switch state.partnerStatus {
           case .pending: Dot(text: "Pending", color: .wait)
           case .declined: Dot(text: "Declined", color: .no)
           case .none, .accepted: EmptyView()
           }
-          Button("Remove") { askRemove = true }
-            .buttonStyle(.plain)
-            .font(.system(size: 13, weight: .semibold))
-            .foregroundStyle(Color.no)
-            .padding(.leading, 10)
+          Button("Remove") {
+            confirm = Confirm(title: "Remove \(state.partnerEmail ?? "partner")?", label: "Remove")
+            {
+              model.removePartner()
+              email = ""
+            }
+          }
+          .buttonStyle(.plain)
+          .handCursor()
+          .font(.system(size: 13, weight: .semibold))
+          .foregroundStyle(Color.no)
+          .padding(.leading, 10)
         } else {
           switch state.partnerStatus {
           case .pending: Dot(text: "Pending", color: .wait)
@@ -391,6 +444,7 @@ struct StrictView: View {
               .background(Color.accent, in: RoundedRectangle(cornerRadius: 10))
             }
             .buttonStyle(.plain)
+            .handCursor()
             .disabled(!canSend)
             .opacity(canSend || sending ? 1 : 0.4)
           }
@@ -401,24 +455,6 @@ struct StrictView: View {
     .padding(14)
     .box(.card, radius: 12)
     .onAppear { email = state.partnerEmail ?? "" }
-
-    if askRemove {
-      VStack(alignment: .leading, spacing: 10) {
-        Text("Remove \(state.partnerEmail ?? "partner")?").font(
-          .system(size: 15, weight: .semibold))
-        HStack(spacing: 8) {
-          Button("Cancel") { askRemove = false }.buttonStyle(OutlineButton())
-          Button("Remove") {
-            model.removePartner()
-            email = ""
-            askRemove = false
-          }
-          .buttonStyle(FilledButton(fill: Color(hex: 0xD93B3B)))
-        }
-      }
-      .padding(14)
-      .box(.card, radius: 12, line: Color(hex: 0x5A2A33))
-    }
 
     HStack {
       Text("Strict mode").font(.system(size: 15, weight: .bold))

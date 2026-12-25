@@ -92,6 +92,8 @@ The Mac app checks every Approve itself: it must be signed with the partner's pa
 - **Every button that waits on something** (the server, a browser) shows a spinner in place of its label from the click until the answer, and stays the same width. Then the result shows: a status dot, or a red "Not sent" for a few seconds when it failed. Never leave a click with no visible effect.
 - **A button that is disabled for a while says when it works again**, counting down: `Resend in 9:41`. Never a greyed-out button with no reason.
 - **Window width:** the menu bar window and the app window are 480 wide.
+- **Every button, switch and clickable row shows the hand pointer** on hover (`.handCursor()`).
+- **Confirm questions** (Delete block, Remove partner) appear on top of the whole window with the rest dimmed (`ConfirmBox`), never below the content.
 
 ## 8. Git and PR rules
 
