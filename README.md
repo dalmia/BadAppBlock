@@ -1,45 +1,33 @@
-# BadAppBlock
+# Bad App Block
 
-Blocks websites in every browser on your Mac.
+The website blocker with an accountability partner.
 
-- Make blocks of websites and switch each one on or off.
-- Strict mode: only your accountability partner can unlock it, with their fingerprint.
-- A blocked site shows a quote instead.
+Block distracting sites in every browser. Only your accountability partner can unlock them.
 
-Mac only. Free and open source.
+- **Every browser.** Block a site once. It is gone in all of them.
+- **Your partner holds the key.** Strict mode opens only with their fingerprint.
+- **Remember why you sat down.** Every blocked site shows a quote that sends you back to work.
+
+Free and open source. No account. No tracking. [badappblock.org](https://badappblock.org)
 
 ## Install
 
-1. Download `BadAppBlock.dmg` from the [Releases page](https://github.com/dalmia/BadAppBlock/releases).
-2. Open it and drag BadAppBlock into Applications.
-3. Open BadAppBlock from Applications.
-4. When macOS asks, open System Settings > General > Login Items & Extensions > Network Extensions and switch BadAppBlock on. On macOS 14, open System Settings > Privacy & Security and click **Allow** under Security.
-5. Click **Allow** on "BadAppBlock would like to filter network content".
-6. When macOS asks if BadAppBlock may control Safari, Chrome or another browser, allow it, so a blocked tab shows a quote.
+[Download Bad App Block for Mac](https://github.com/dalmia/BadAppBlock/releases/latest/download/BadAppBlock.dmg). Open it and drag the app into Applications. Needs macOS 14 or later.
+
+## How it works
+
+Bad App Block adds a network filter to your Mac. The filter checks which website each connection goes to and stops the ones you blocked, so it works in every browser.
+
+With strict mode on, no block can be changed until your partner approves by email, with their fingerprint. Your list of blocked sites stays on your Mac. The server only sends the emails to your partner and keeps their passkey.
+
+It needs two permissions, and macOS asks for each one:
+
+- **Filter network content.** Switch it on in System Settings, then click Allow. This is the filter that blocks sites. It only sees which website a connection goes to, never what is on the page.
+- **Control your browsers.** Lets the app swap a blocked tab in Safari, Chrome, Arc, Edge or Brave for a quote. Without it, or in other browsers, a blocked tab just does not load.
 
 ## Run your own copy
 
-To build it yourself and run your own server, you need:
-
-- **An Apple Developer account**, for a Developer ID certificate, two Developer ID provisioning profiles and an App Store Connect key. [docs/release.md](docs/release.md) shows how to make each one and how to release.
-- **Your own team ID and app ID.** Put them in `mac/Config.xcconfig`, in place of `25F66SJG8Z` and `com.dalmia.badappblock`.
-- **A free Cloudflare account**, for the server in `server/`. It sends the emails to the partner through [Resend](https://resend.com), from a domain you own. Add the domain in Resend and make a key with sending access. Put your sending address in `EMAIL_FROM` and your own address in `routes`, both in `server/wrangler.toml`. In `server/`, run:
-
-  ```bash
-  npm install
-  npx wrangler kv namespace create KV
-  ```
-
-  Put the `id` it prints into `server/wrangler.toml`, under `[[kv_namespaces]]`. Then:
-
-  ```bash
-  npx wrangler secret put RESEND_API_KEY
-  npx wrangler deploy
-  ```
-
-- **Your server's address in the app.** Put your server's address into `SERVER_URL` in `mac/Config.xcconfig`. Keep the `$()` after `https:/`, as in the file.
-
-Rules for working on the code are in [AGENTS.md](AGENTS.md). Run every check with `scripts/verify.sh`.
+To build the app and run your own server, see [docs/run-your-own-copy.md](docs/run-your-own-copy.md).
 
 ## License
 
