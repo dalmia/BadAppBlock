@@ -63,8 +63,12 @@ final class Model: NSObject {
     NotificationCenter.default.addObserver(
       forName: NSWindow.didBecomeKeyNotification, object: nil, queue: .main
     ) { [weak self] _ in
-      MainActor.assumeIsolated { Task { await self?.checkStatus() } }
+      MainActor.assumeIsolated { self?.windowOpened() }
     }
+  }
+
+  private func windowOpened() {
+    Task { await checkStatus() }
   }
 
   // MARK: Blocks
