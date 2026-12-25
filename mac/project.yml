@@ -58,6 +58,8 @@ targets:
       properties:
         # Marks the bundle as a system extension. Without it macOS refuses to install the filter.
         CFBundlePackageType: SYSX
+        # The sentence macOS shows when it asks to allow the blocker.
+        NSSystemExtensionUsageDescription: Blocks the websites in your blocks, in every browser
         NetworkExtension:
           NEMachServiceName: $(TeamIdentifierPrefix)com.dalmia.badappblock.filter
           NEProviderClasses:

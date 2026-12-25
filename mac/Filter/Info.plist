@@ -18,6 +18,8 @@
 	<string>1.0</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
+	<key>NSSystemExtensionUsageDescription</key>
+	<string>Blocks the websites in your blocks, in every browser</string>
 	<key>NetworkExtension</key>
 	<dict>
 		<key>NEMachServiceName</key>
