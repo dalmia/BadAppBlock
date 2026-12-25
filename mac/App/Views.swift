@@ -341,8 +341,12 @@ struct StrictView: View {
         }
       }
       HStack(spacing: 8) {
-        Field(placeholder: "Email", text: $email, height: 40, fill: .bg)
-          .disabled(accepted || !state.canChangePartner || sending)
+        // Once accepted, show the address that was sent, never stray typing.
+        Field(
+          placeholder: "Email", text: accepted ? .constant(state.partnerEmail ?? "") : $email,
+          height: 40, fill: .bg
+        )
+        .disabled(accepted || !state.canChangePartner || sending)
         if !accepted {
           // Ticks every second so the button can count down to when it works again.
           TimelineView(.periodic(from: .now, by: 1)) { context in
