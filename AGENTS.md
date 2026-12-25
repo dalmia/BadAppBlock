@@ -121,7 +121,32 @@ The Mac app checks every Approve itself: it must be signed with the partner's pa
 - Don't add dependencies without a reason in the PR description.
 - Don't skip or disable tests.
 
-## 11. Map
+## 11. Things that went wrong before
+
+Each one cost real time once. Check this list before releasing, deploying or changing the server address.
+
+**Building and releasing**
+- **GitHub builds with an older Xcode (26.6) than a dev Mac may have.** Code can build on your Mac and fail on GitHub. Wait for the `scripts/verify.sh passes` check on the PR to go green before merging or tagging. A local pass is not enough.
+- **Test the release build, not the Xcode build.** Build with `scripts/release.sh`, install that `.app`, and check the blocker shows `activated enabled` in `systemextensionsctl list`. A fault once showed only in the release build: the blocker's service name was missing the team ID, so macOS refused to install it.
+- **Raise `CURRENT_PROJECT_VERSION` in `mac/project.yml` for every build you install**, or macOS keeps running the old blocker.
+- **GitHub sometimes has no free Mac.** A release run can wait 15 minutes and then fail with "The job was not acquired by Runner". Then build on a Mac from the tag (`git worktree add <folder> v0.1.2`, then `scripts/release.sh` there) and run `gh release create v0.1.2 <dmg> --verify-tag --generate-notes`.
+- **A release only matters when `mac/` changed.** Server changes go live on merge. Check with `git diff --stat <last tag> origin/main -- mac`.
+- **After a merge, check the content on `main`, not the commits.** PRs are squash-merged, so a branch's commits never appear on `main`.
+
+**Server**
+- **The server goes live from `main` on every merge** (`.github/workflows/deploy-server.yml`, needs the `CLOUDFLARE_API_TOKEN` GitHub secret). Never deploy an unmerged branch by hand.
+- **Partner passkeys belong to the server's address.** Changing the address (`SERVER_URL`, `routes` in `server/wrangler.toml`) means every partner must accept again.
+- **Workers KV reads can be up to a minute old.** Do not time a test by reading a value back from KV. To see when the Mac checks the server, read the app's log: `log show --predicate 'subsystem == "BadAppBlock"'` shows `Checking the server`.
+- **Personal data never goes in the repo**, which is public. The owner's address is the `ALERT_EMAIL` secret, not a setting in `wrangler.toml`.
+- **Email limits:** Resend's free plan sends 100 emails a day. The server warns `ALERT_EMAIL` at 80, and when the 20-invites-an-hour limit refuses an invite.
+
+**Emails and pages**
+- **A drawing of an email shows the sender, the subject and the body, each labelled.** A drawing of only the inbox line or only the heading is not enough to approve.
+
+**Git**
+- **To update a PR with `main`, merge `main` into the branch.** Rebasing needs a force-push, which is blocked.
+
+## 12. Map
 
 ```
 mac/                     Xcode project: menu bar app and filter system extension
