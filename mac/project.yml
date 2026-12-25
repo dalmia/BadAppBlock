@@ -20,7 +20,7 @@ targets:
   BadAppBlock:
     type: application
     platform: macOS
-    sources: [App]
+    sources: [App, Shared]
     dependencies:
       - package: Core
       - target: Filter
@@ -34,17 +34,20 @@ targets:
         CFBundlePackageType: APPL
         LSUIElement: true
         ServerURL: $(SERVER_URL)
+        FilterMachService: $(TeamIdentifierPrefix)com.dalmia.badappblock.filter
     entitlements:
       path: App/App.entitlements
       properties:
         com.apple.security.app-sandbox: true
         com.apple.security.network.client: true
+        # Lets the app reach the blocker's Mach service, which is named after this group.
+        com.apple.security.application-groups: [$(TeamIdentifierPrefix)com.dalmia.badappblock]
         com.apple.developer.system-extension.install: true
         com.apple.developer.networking.networkextension: [content-filter-provider]
   Filter:
     type: system-extension
     platform: macOS
-    sources: [Filter]
+    sources: [Filter, Shared]
     dependencies:
       - package: Core
     settings:

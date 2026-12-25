@@ -45,10 +45,13 @@ public struct Blocklist: Equatable, Codable, Sendable {
     hosts = Set(blocks.filter(\.isOn).flatMap(\.sites).compactMap(Site.normalize)).sorted()
   }
 
-  public func isBlocked(_ host: String) -> Bool {
+  public func isBlocked(_ host: String) -> Bool { match(host) != nil }
+
+  /// The blocked site this host falls under, or nil if it is not blocked.
+  public func match(_ host: String) -> String? {
     var h = host.lowercased()
     if h.hasSuffix(".") { h.removeLast() }
     func matches(_ site: String) -> Bool { h == site || h.hasSuffix("." + site) }
-    return !Self.apple.contains(where: matches) && hosts.contains(where: matches)
+    return Self.apple.contains(where: matches) ? nil : hosts.first(where: matches)
   }
 }

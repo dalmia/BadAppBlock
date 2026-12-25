@@ -1,0 +1,39 @@
+import Foundation
+
+/// Listens for the app and tells it about sites blocked for a browser, so it can open the blocked page.
+final class FilterListener: NSObject, NSXPCListenerDelegate, FilterIPC, @unchecked Sendable {
+  static let shared = FilterListener()
+  private let lock = NSLock()
+  private var app: NSXPCConnection?
+
+  func start() {
+    let info = Bundle.main.object(forInfoDictionaryKey: "NetworkExtension") as? [String: Any]
+    guard let name = info?["NEMachServiceName"] as? String else { return }
+    let listener = NSXPCListener(machServiceName: name)
+    listener.delegate = self
+    listener.resume()
+  }
+
+  func listener(_ listener: NSXPCListener, shouldAcceptNewConnection c: NSXPCConnection) -> Bool {
+    // Only the BadAppBlock app, signed by the same team, may connect.
+    c.setCodeSigningRequirement(
+      "anchor apple generic and identifier \"com.dalmia.badappblock\" and certificate leaf[subject.OU] = \"25F66SJG8Z\""
+    )
+    c.exportedInterface = NSXPCInterface(with: FilterIPC.self)
+    c.exportedObject = self
+    c.remoteObjectInterface = NSXPCInterface(with: AppIPC.self)
+    c.invalidationHandler = { [weak self, weak c] in
+      self?.lock.withLock { if self?.app === c { self?.app = nil } }
+    }
+    c.resume()
+    lock.withLock { app = c }
+    return true
+  }
+
+  func register(_ reply: @escaping () -> Void) { reply() }
+
+  func tell(_ site: String) {
+    let proxy = lock.withLock { app?.remoteObjectProxy as? AppIPC }
+    proxy?.blocked(site)
+  }
+}

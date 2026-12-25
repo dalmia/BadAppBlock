@@ -55,3 +55,12 @@ import Testing
     }
   }
 }
+
+@Test("the matching blocked site is named, so the blocked page can show it")
+func matchNamesTheBlockedSite() {
+  let list = Blocklist(blocks: [Block(name: "Food", sites: ["swiggy.com"])])
+  #expect(list.match("www.swiggy.com") == "swiggy.com")
+  #expect(list.match("swiggy.com") == "swiggy.com")
+  #expect(list.match("notswiggy.com") == nil)
+  #expect(list.match("www.apple.com") == nil)
+}

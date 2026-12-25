@@ -13,6 +13,7 @@ final class Model: NSObject {
   private(set) var state: AppState
   private let folder: URL
   private let device: Device
+  private let blockedPage = BlockedPage()
   private let server = URL(
     string: Bundle.main.object(forInfoDictionaryKey: "ServerURL") as! String)!
 
@@ -47,6 +48,7 @@ final class Model: NSObject {
       forExtensionWithIdentifier: "com.dalmia.badappblock.filter", queue: .main)
     request.delegate = self
     OSSystemExtensionManager.shared.submitRequest(request)
+    blockedPage.start()
 
     Task {
       while true {
