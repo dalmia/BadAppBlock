@@ -31,9 +31,12 @@ async function sha256(s) {
 // Both buttons open the same page, where the partner answers. A link alone never answers,
 // because mail apps open links in the background to check them.
 function email(heading, link, yes, no) {
+  // A table, because mail apps drop the width and spacing of plain links.
   const a = (label, style) =>
-    `<a href="${esc(link)}" style="display:inline-block;width:140px;padding:13px 0;margin-right:10px;border-radius:10px;text-align:center;font-size:16px;font-weight:600;text-decoration:none;${style}">${label}</a>`
-  const buttons = link ? a(yes, 'background:#2F62F0;color:#FFFFFF') + a(no, 'border:1px solid #2A3150;color:#F2F4FA') : ''
+    `<td style="padding:0 10px 0 0"><a href="${esc(link)}" style="display:block;width:140px;padding:13px 0;border-radius:10px;text-align:center;font-size:16px;font-weight:600;text-decoration:none;${style}">${label}</a></td>`
+  const buttons = link
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>${a(yes, 'background:#2F62F0;color:#FFFFFF')}${a(no, 'border:1px solid #2A3150;color:#F2F4FA')}</tr></table>`
+    : ''
   return `<div style="background:#0E1220;color:#F2F4FA;font-family:Inter,system-ui,sans-serif;padding:32px"><h1 style="margin:0 0 22px;font-size:22px;font-weight:700;line-height:1.3;color:#F2F4FA">${esc(heading)}</h1>${buttons}</div>`
 }
 
