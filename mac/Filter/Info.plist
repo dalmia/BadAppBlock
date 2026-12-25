@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>AppBundleID</key>
+	<string>$(BUNDLE_ID)</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleExecutable</key>
@@ -23,12 +25,14 @@
 	<key>NetworkExtension</key>
 	<dict>
 		<key>NEMachServiceName</key>
-		<string>$(TeamIdentifierPrefix)com.dalmia.badappblock.filter</string>
+		<string>$(DEVELOPMENT_TEAM).$(BUNDLE_ID).filter</string>
 		<key>NEProviderClasses</key>
 		<dict>
 			<key>com.apple.networkextension.filter-data</key>
 			<string>$(PRODUCT_MODULE_NAME).FilterDataProvider</string>
 		</dict>
 	</dict>
+	<key>TeamID</key>
+	<string>$(DEVELOPMENT_TEAM)</string>
 </dict>
 </plist>

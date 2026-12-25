@@ -6,20 +6,22 @@ The same steps run on a Mac with `scripts/release.sh`.
 
 ## One-time setup
 
+Your own copy: first put your team ID, app ID and server address in `mac/Config.xcconfig`. In the commands below, `<owner>` is your GitHub user name.
+
 Do these once, in order. Each `gh secret set` command stores one file or value on GitHub.
 
 ### 1. Save your Developer ID certificate as a file
 
 1. Open Keychain Access. Click **login** on the left, then **My Certificates** at the top.
-2. Right-click **Developer ID Application: Aman Dalmia (25F66SJG8Z)** and choose **Export**.
+2. Right-click **Developer ID Application: <your name> (<your team ID>)** and choose **Export**.
 3. Save it to the Desktop as `devid.p12`, format Personal Information Exchange. Set a password and remember it.
 
 ```
-base64 -i ~/Desktop/devid.p12 | gh secret set DEVELOPER_ID_CERT_P12_BASE64 --repo dalmia/BadAppBlock
+base64 -i ~/Desktop/devid.p12 | gh secret set DEVELOPER_ID_CERT_P12_BASE64 --repo <owner>/BadAppBlock
 ```
 
 ```
-gh secret set DEVELOPER_ID_CERT_PASSWORD --repo dalmia/BadAppBlock
+gh secret set DEVELOPER_ID_CERT_PASSWORD --repo <owner>/BadAppBlock
 ```
 
 The second command asks for the password from step 3. Then delete `devid.p12`.
@@ -28,17 +30,17 @@ The second command asks for the password from step 3. Then delete `devid.p12`.
 
 1. Open developer.apple.com/account/resources/profiles/add.
 2. Under Distribution, choose **Developer ID**, then Continue.
-3. Choose **Mac**, App ID **com.dalmia.badappblock**, then Continue.
+3. Choose **Mac**, App ID **<your app ID>**, then Continue.
 4. Choose your Developer ID Application certificate, then Continue.
 5. Name it `BadAppBlock App`, Generate, Download.
-6. Repeat with App ID **com.dalmia.badappblock.filter**, named `BadAppBlock Filter`.
+6. Repeat with App ID **<your app ID>.filter**, named `BadAppBlock Filter`.
 
 ```
-base64 -i ~/Downloads/BadAppBlock_App.provisionprofile | gh secret set APP_PROFILE_BASE64 --repo dalmia/BadAppBlock
+base64 -i ~/Downloads/BadAppBlock_App.provisionprofile | gh secret set APP_PROFILE_BASE64 --repo <owner>/BadAppBlock
 ```
 
 ```
-base64 -i ~/Downloads/BadAppBlock_Filter.provisionprofile | gh secret set FILTER_PROFILE_BASE64 --repo dalmia/BadAppBlock
+base64 -i ~/Downloads/BadAppBlock_Filter.provisionprofile | gh secret set FILTER_PROFILE_BASE64 --repo <owner>/BadAppBlock
 ```
 
 Use the file names your browser saved.
@@ -50,15 +52,15 @@ Use the file names your browser saved.
 3. Download the `AuthKey_XXXXXXXXXX.p8` file. It downloads once only.
 
 ```
-gh secret set ASC_KEY_P8 --repo dalmia/BadAppBlock < ~/Downloads/AuthKey_XXXXXXXXXX.p8
+gh secret set ASC_KEY_P8 --repo <owner>/BadAppBlock < ~/Downloads/AuthKey_XXXXXXXXXX.p8
 ```
 
 ```
-gh secret set ASC_KEY_ID --repo dalmia/BadAppBlock
+gh secret set ASC_KEY_ID --repo <owner>/BadAppBlock
 ```
 
 ```
-gh secret set ASC_ISSUER_ID --repo dalmia/BadAppBlock
+gh secret set ASC_ISSUER_ID --repo <owner>/BadAppBlock
 ```
 
 The last two ask for the Key ID (on the key's row) and the Issuer ID (above the list).
@@ -75,7 +77,7 @@ git tag v0.1.0
 git push origin v0.1.0
 ```
 
-The dmg appears on the Releases page, https://github.com/dalmia/BadAppBlock/releases, in about 15 minutes.
+The dmg appears on the Releases page, https://github.com/<owner>/BadAppBlock/releases, in about 15 minutes.
 
 ## Installing it
 

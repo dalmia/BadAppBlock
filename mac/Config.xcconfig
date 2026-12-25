@@ -1,2 +1,7 @@
-// The address of the BadAppBlock server on Cloudflare.
+// Your own copy of BadAppBlock: change these three values, and nothing else.
+// Your Apple Developer team ID (developer.apple.com/account, Membership details).
+DEVELOPMENT_TEAM = 25F66SJG8Z
+// A unique app ID you own. The blocker uses this ID plus ".filter".
+BUNDLE_ID = com.dalmia.badappblock
+// The address of your server on Cloudflare (see server/).
 SERVER_URL = https:/$()/badappblock.badappblock-server.workers.dev

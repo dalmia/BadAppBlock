@@ -5,7 +5,7 @@ import NetworkExtension
 import Security
 import os
 
-let log = Logger(subsystem: "com.dalmia.badappblock", category: "filter")
+let log = Logger(subsystem: "BadAppBlock", category: "filter")
 
 /// Drops every connection to a blocked website. The app sends the hosts in the filter configuration.
 final class FilterDataProvider: NEFilterDataProvider, @unchecked Sendable {

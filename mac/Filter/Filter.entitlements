@@ -10,7 +10,7 @@
 	<true/>
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>$(TeamIdentifierPrefix)com.dalmia.badappblock</string>
+		<string>$(DEVELOPMENT_TEAM).$(BUNDLE_ID)</string>
 	</array>
 </dict>
 </plist>

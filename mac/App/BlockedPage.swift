@@ -2,7 +2,7 @@ import AppKit
 import Foundation
 import os
 
-private let log = Logger(subsystem: "com.dalmia.badappblock", category: "blocked-page")
+private let log = Logger(subsystem: "BadAppBlock", category: "blocked-page")
 
 /// Connects to the blocker and opens the blocked page in the browser when it blocks a site.
 final class BlockedPage: NSObject, AppIPC, @unchecked Sendable {
