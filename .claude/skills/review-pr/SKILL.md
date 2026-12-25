@@ -54,7 +54,7 @@ You are reviewing for the code owners, who read at a PM level. Be precise and sh
 - The server gets the email sender passed in.
 
 **E. Safety and scope**
-- No secrets: the Gmail app password, Cloudflare tokens, `.dev.vars`, `*.p12`.
+- No secrets: the Resend key, Cloudflare tokens, `.dev.vars`, `*.p12`.
 - No network calls other than to our own server. No analytics or tracking.
 - New dependencies have a reason in the PR.
 - No features outside `AGENTS.md` §2.

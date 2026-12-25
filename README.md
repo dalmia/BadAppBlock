@@ -23,7 +23,7 @@ To build it yourself and run your own server, you need:
 
 - **An Apple Developer account**, for a Developer ID certificate, two Developer ID provisioning profiles and an App Store Connect key. [docs/release.md](docs/release.md) shows how to make each one and how to release.
 - **Your own team ID and app ID.** Put them in `mac/Config.xcconfig`, in place of `25F66SJG8Z` and `com.dalmia.badappblock`.
-- **A free Cloudflare account**, for the server in `server/`. It sends the emails to the partner from your Gmail, using a [Google app password](https://myaccount.google.com/apppasswords). In `server/`, run:
+- **A free Cloudflare account**, for the server in `server/`. It sends the emails to the partner through [Resend](https://resend.com), from a domain you own. Add the domain in Resend and make a key with sending access. Put your sending address in `EMAIL_FROM` and your own address in `routes`, both in `server/wrangler.toml`. In `server/`, run:
 
   ```bash
   npm install
@@ -33,12 +33,11 @@ To build it yourself and run your own server, you need:
   Put the `id` it prints into `server/wrangler.toml`, under `[[kv_namespaces]]`. Then:
 
   ```bash
-  npx wrangler secret put GMAIL_USER
-  npx wrangler secret put GMAIL_APP_PASSWORD
+  npx wrangler secret put RESEND_API_KEY
   npx wrangler deploy
   ```
 
-- **Your server's address in the app.** Put the address `wrangler deploy` printed into `SERVER_URL` in `mac/Config.xcconfig`. Keep the `$()` after `https:/`, as in the file.
+- **Your server's address in the app.** Put your server's address into `SERVER_URL` in `mac/Config.xcconfig`. Keep the `$()` after `https:/`, as in the file.
 
 Rules for working on the code are in [AGENTS.md](AGENTS.md). Run every check with `scripts/verify.sh`.
 

@@ -1,7 +1,7 @@
 name: deploy-server
 
 # Puts the server live on Cloudflare after a change to server/ lands on main.
-# Needs the CLOUDFLARE_API_TOKEN secret. The Gmail app password is a Cloudflare secret, not a GitHub one.
+# Needs the CLOUDFLARE_API_TOKEN secret. The Resend key is a Cloudflare secret, not a GitHub one.
 on:
   push:
     branches: [main]
