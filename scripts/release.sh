@@ -11,7 +11,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-IDENTITY="${IDENTITY:-Developer ID Application: Aman Dalmia (25F66SJG8Z)}"
+# Team ID and app ID come from the one settings file, mac/Config.xcconfig.
+setting() { sed -n "s/^$1 = //p" mac/Config.xcconfig; }
+TEAM="$(setting DEVELOPMENT_TEAM)"
+BUNDLE_ID="$(setting BUNDLE_ID)"
+IDENTITY="${IDENTITY:-Developer ID Application}"
 OUT="${OUT:-build/release}"
 rm -rf "$OUT" && mkdir -p "$OUT"
 
@@ -21,16 +25,18 @@ step "Build the app with no signature"
 xcodebuild build -project mac/BadAppBlock.xcodeproj -scheme BadAppBlock -configuration Release \
   -derivedDataPath "$OUT/dd" CODE_SIGNING_ALLOWED=NO -quiet
 APP="$OUT/dd/Build/Products/Release/BadAppBlock.app"
-EXT="$APP/Contents/Library/SystemExtensions/com.dalmia.badappblock.filter.systemextension"
+EXT="$APP/Contents/Library/SystemExtensions/$BUNDLE_ID.filter.systemextension"
 
 step "Put the signing files inside the app"
 cp "$APP_PROFILE" "$APP/Contents/embedded.provisionprofile"
 cp "$FILTER_PROFILE" "$EXT/Contents/embedded.provisionprofile"
 
 step "Sign the blocker, then the app, with Developer ID"
+fill() { sed -e "s/__TEAM__/$TEAM/g" -e "s/__BUNDLE_ID__/$BUNDLE_ID/g" "mac/Release/$1.entitlements" > "$OUT/$1.entitlements"; }
+fill Filter && fill App
 sign() { codesign --force --options runtime --timestamp --sign "$IDENTITY" --entitlements "$1" "$2"; }
-sign mac/Release/Filter.entitlements "$EXT"
-sign mac/Release/App.entitlements "$APP"
+sign "$OUT/Filter.entitlements" "$EXT"
+sign "$OUT/App.entitlements" "$APP"
 codesign --verify --deep --strict "$APP"
 
 step "Send it to Apple to check"

@@ -16,8 +16,10 @@ final class FilterListener: NSObject, NSXPCListenerDelegate, FilterIPC, @uncheck
 
   func listener(_ listener: NSXPCListener, shouldAcceptNewConnection c: NSXPCConnection) -> Bool {
     // Only the BadAppBlock app, signed by the same team, may connect.
+    let appID = Bundle.main.object(forInfoDictionaryKey: "AppBundleID") as? String ?? ""
+    let teamID = Bundle.main.object(forInfoDictionaryKey: "TeamID") as? String ?? ""
     c.setCodeSigningRequirement(
-      "anchor apple generic and identifier \"com.dalmia.badappblock\" and certificate leaf[subject.OU] = \"25F66SJG8Z\""
+      "anchor apple generic and identifier \"\(appID)\" and certificate leaf[subject.OU] = \"\(teamID)\""
     )
     c.exportedInterface = NSXPCInterface(with: FilterIPC.self)
     c.exportedObject = self

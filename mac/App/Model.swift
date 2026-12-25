@@ -5,7 +5,7 @@ import Observation
 import SystemExtensions
 import os
 
-private let log = Logger(subsystem: "com.dalmia.badappblock", category: "app")
+private let log = Logger(subsystem: "BadAppBlock", category: "app")
 
 /// Holds the app state, saves it, sends the blocklist to the filter and talks to the server.
 @MainActor @Observable
@@ -45,7 +45,7 @@ final class Model: NSObject {
     super.init()
 
     let request = OSSystemExtensionRequest.activationRequest(
-      forExtensionWithIdentifier: "com.dalmia.badappblock.filter", queue: .main)
+      forExtensionWithIdentifier: (Bundle.main.bundleIdentifier ?? "") + ".filter", queue: .main)
     request.delegate = self
     OSSystemExtensionManager.shared.submitRequest(request)
     blockedPage.start()

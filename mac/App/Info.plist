@@ -19,7 +19,7 @@
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>FilterMachService</key>
-	<string>$(TeamIdentifierPrefix)com.dalmia.badappblock.filter</string>
+	<string>$(DEVELOPMENT_TEAM).$(BUNDLE_ID).filter</string>
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSAppleEventsUsageDescription</key>
