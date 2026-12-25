@@ -49,6 +49,7 @@ final class Model: NSObject {
     request.delegate = self
     OSSystemExtensionManager.shared.submitRequest(request)
     blockedPage.start()
+    blockedPage.update(sites: Blocklist(blocks: state.blocks).hosts)
 
     Task {
       while true {
@@ -86,6 +87,7 @@ final class Model: NSObject {
 
   private func blocksChanged() {
     save()
+    blockedPage.update(sites: Blocklist(blocks: state.blocks).hosts)
     Task { await saveFilter() }
   }
 

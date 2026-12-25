@@ -45,28 +45,55 @@ final class BlockedPage: NSObject, AppIPC, @unchecked Sendable {
     proxy?.register { log.info("Registered with the blocker") }
   }
 
+  /// The blocked sites right now. The app sets this whenever blocks change.
+  private var sites: [String] = []
+
+  /// Called by the app when blocks change. Checks open tabs at once, then every 5 seconds.
+  func update(sites: [String]) {
+    queue.async {
+      let first = self.sites.isEmpty && self.timer == nil
+      self.sites = sites
+      self.checkTabs()
+      if first { self.startTimer() }
+    }
+  }
+
+  private var timer: DispatchSourceTimer?
+
+  /// A browser can show a blocked site from its own saved copy without connecting, which the
+  /// blocker never sees. So open tabs are checked every 5 seconds too.
+  private func startTimer() {
+    let t = DispatchSource.makeTimerSource(queue: queue)
+    t.schedule(deadline: .now() + 5, repeating: 5)
+    t.setEventHandler { [weak self] in self?.checkTabs() }
+    t.resume()
+    timer = t
+  }
+
   func blocked(_ site: String, browser: String) {
     log.info("Blocker says \(site, privacy: .public) was blocked in \(browser, privacy: .public)")
     queue.async {
-      // A site loads many things at once. Show the page at most once per site every 30 seconds.
+      if Self.scriptable.contains(browser) {
+        // The site can be blocked before the browser has put its address in the tab. Look again.
+        self.checkTabs()
+        self.queue.asyncAfter(deadline: .now() + 1.5) { self.checkTabs() }
+        return
+      }
+      // Firefox cannot be told to change a tab, so open the page in a new one,
+      // at most once per site every 30 seconds.
       if let last = self.lastShown[site], Date.now.timeIntervalSince(last) < 30 { return }
       self.lastShown[site] = .now
-      // The page lives on our server, so the address bar shows a normal web address.
-      guard let server = Bundle.main.object(forInfoDictionaryKey: "ServerURL") as? String,
-        var parts = URLComponents(string: server + "/blocked")
-      else { return }
-      parts.fragment = site
-      guard let url = parts.url else { return }
-      // Runs on this queue, not the main one, so the menu bar window never freezes while a
-      // browser takes its time to answer.
-      let replaced = Self.replaceTab(site: site, browser: browser, with: url)
-      // The site can be blocked before the browser has put its address in the tab. Look again.
-      self.queue.asyncAfter(deadline: .now() + 1.5) {
-        if !Self.replaceTab(site: site, browser: browser, with: url) && !replaced {
-          DispatchQueue.main.async { NSWorkspace.shared.open(url) }
-        }
-      }
+      if let url = Self.pageURL(site) { DispatchQueue.main.async { NSWorkspace.shared.open(url) } }
     }
+  }
+
+  /// The quote page on our server, so the address bar shows a normal web address.
+  private static func pageURL(_ site: String) -> URL? {
+    guard let server = Bundle.main.object(forInfoDictionaryKey: "ServerURL") as? String,
+      var parts = URLComponents(string: server + "/blocked")
+    else { return nil }
+    parts.fragment = site
+    return parts.url
   }
 
   /// Browsers that let another app change a tab's address. Firefox does not.
@@ -75,31 +102,41 @@ final class BlockedPage: NSObject, AppIPC, @unchecked Sendable {
     "com.microsoft.edgemac", "com.brave.Browser",
   ]
 
-  /// Loads the blocked page into every tab of the browser that shows the blocked site.
-  /// The first time, macOS asks the person to let BadAppBlock control that browser.
-  /// False if the browser cannot be controlled, permission was refused, or no tab matched.
-  private static func replaceTab(site: String, browser: String, with url: URL) -> Bool {
-    guard scriptable.contains(browser) else { return false }
-    let source = """
-      with timeout of 5 seconds
-      tell application id "\(browser)"
-        set found to false
-        repeat with w in windows
-          repeat with t in tabs of w
-            set u to URL of t
-            if u contains "://\(site)" or u contains ".\(site)" then
-              set URL of t to "\(url.absoluteString)"
-              set found to true
-            end if
+  /// Turns every tab showing a blocked site into the quote page, in every open browser that
+  /// allows it. Runs on this queue, never the main one, so the window never freezes.
+  /// Browsers that are not open are left alone, so this never opens one.
+  private func checkTabs() {
+    guard !sites.isEmpty, let page = Self.pageURL("x")?.absoluteString.dropLast(1) else { return }
+    let list = sites.map { "\"\($0)\"" }.joined(separator: ", ")
+    for browser in Self.scriptable
+    where !NSRunningApplication.runningApplications(withBundleIdentifier: browser).isEmpty {
+      let source = """
+        with timeout of 5 seconds
+        tell application id "\(browser)"
+          repeat with w in windows
+            try
+              repeat with t in tabs of w
+                set u to URL of t
+                if u does not start with "\(page)" then
+                  repeat with s in {\(list)}
+                    if u contains ("://" & s) or u contains ("." & s) then
+                      set URL of t to "\(page)" & s
+                      exit repeat
+                    end if
+                  end repeat
+                end if
+              end repeat
+            end try
           end repeat
-        end repeat
-        return found
-      end tell
-      end timeout
-      """
-    var error: NSDictionary?
-    let result = NSAppleScript(source: source)?.executeAndReturnError(&error)
-    if let error { log.error("Could not replace the tab: \(error, privacy: .public)") }
-    return result?.booleanValue == true
+        end tell
+        end timeout
+        """
+      var error: NSDictionary?
+      NSAppleScript(source: source)?.executeAndReturnError(&error)
+      if let error {
+        log.error(
+          "Could not check tabs in \(browser, privacy: .public): \(error, privacy: .public)")
+      }
+    }
   }
 }
