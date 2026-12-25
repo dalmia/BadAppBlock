@@ -31,7 +31,7 @@ It is open source (MIT, see `LICENSE`).
   - The app checks for the partner's answer every minute. While it waits, the tab shows Pending and no button.
   - If the partner denies, "Your request was denied" shows above the Ask to unlock button for 5 seconds. The person can ask again straight away.
   - The person can re-send an invite at most once every 10 minutes.
-  - While strict mode is on, the Mac checks in with the server every minute. If the server hears nothing for 24 hours, it emails the partner that the blocker stopped. This catches the app being deleted or the blocker being switched off. It also fires if the Mac is simply off for 24 hours.
+  - While strict mode is on, the Mac checks in with the server every minute. If the server hears nothing for 3 days, it emails the partner that the blocker stopped. This catches the app being deleted or the blocker being switched off. It also fires if the Mac is simply off for 3 days.
 - **Release:** a signed and notarized `.dmg` on the GitHub Releases page, built by GitHub when a version is tagged.
 - **Not in v1:** schedules, time limits, pause, Mac app blocking, iPhone, accounts, analytics, light theme.
 
