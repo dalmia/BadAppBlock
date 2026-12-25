@@ -28,29 +28,54 @@ final class FilterDataProvider: NEFilterDataProvider, @unchecked Sendable {
   }
 
   override func handleNewFlow(_ flow: NEFilterFlow) -> NEFilterNewFlowVerdict {
-    let list = blocklist.withLock { $0 }
-    guard !list.hosts.isEmpty else { return .allow() }
-    let socket = flow as? NEFilterSocketFlow
-    if let host = socket?.remoteHostname ?? flow.url?.host {
-      return verdict(list.match(host), flow) ? .drop() : .allow()
+    guard let socket = flow as? NEFilterSocketFlow else { return .allow() }
+    let web = ["443", "80"].contains(port(socket))
+    if let host = socket.remoteHostname ?? flow.url?.host {
+      if verdict(blocklist.withLock { $0.match(host) }, flow) { return .drop() }
+      guard web else { return .allow() }
+      hosts.withLock { [id = flow.identifier] in $0[id] = host }
+      return Self.watch
     }
     // Browsers that look up addresses themselves (Chrome, Firefox) leave only an IP here.
-    guard let socket else { return .allow() }
     if socket.socketProtocol == IPPROTO_UDP {
       // QUIC hides the site name. Dropping it makes browsers fall back to TCP, which shows it.
-      return port(socket) == "443" ? .drop() : .allow()
+      return port(socket) == "443" && !blocklist.withLock({ $0.hosts.isEmpty }) ? .drop() : .allow()
     }
     // Read the site name from the first bytes the browser sends, on web ports only.
-    guard ["443", "80"].contains(port(socket)) else { return .allow() }
-    return .filterDataVerdict(
+    return web ? Self.watch : .allow()
+  }
+
+  /// Keep reading what the app sends on a web connection, but not what it receives.
+  private static var watch: NEFilterNewFlowVerdict {
+    .filterDataVerdict(
       withFilterInbound: false, peekInboundBytes: 0, filterOutbound: true, peekOutboundBytes: 2048)
   }
+
+  /// The site of every web connection still being watched, so a block added later cuts it.
+  private let hosts = OSAllocatedUnfairLock(initialState: [UUID: String]())
 
   override func handleOutboundData(
     from flow: NEFilterFlow, readBytesStartOffset offset: Int, readBytes: Data
   ) -> NEFilterDataVerdict {
-    guard let host = TLSHello.serverName(readBytes) else { return .allow() }
-    return verdict(blocklist.withLock { $0.match(host) }, flow) ? .drop() : .allow()
+    let id = flow.identifier
+    let known = hosts.withLock { $0[id] }
+    guard let host = known ?? TLSHello.serverName(readBytes) else {
+      // Not a web request we can read. Stop watching it.
+      return .allow()
+    }
+    if known == nil { hosts.withLock { [id = flow.identifier] in $0[id] = host } }
+    // Checked against the current blocks on every request the browser sends on this connection.
+    if verdict(blocklist.withLock { $0.match(host) }, flow) {
+      hosts.withLock { $0[id] = nil }
+      return .drop()
+    }
+    return NEFilterDataVerdict(passBytes: readBytes.count, peekBytes: 2048)
+  }
+
+  override func handleOutboundDataComplete(for flow: NEFilterFlow) -> NEFilterDataVerdict {
+    let id = flow.identifier
+    hosts.withLock { $0[id] = nil }
+    return .allow()
   }
 
   /// Browsers whose blocked visits open the blocked page. Other apps are blocked silently.
