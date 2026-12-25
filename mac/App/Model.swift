@@ -1,3 +1,4 @@
+import AppKit
 import Core
 import Foundation
 import NetworkExtension
@@ -56,6 +57,13 @@ final class Model: NSObject {
         await checkStatus()
         try? await Task.sleep(for: .seconds(60))
       }
+    }
+
+    // Also check the moment the window opens, so a partner's answer shows straight away.
+    NotificationCenter.default.addObserver(
+      forName: NSWindow.didBecomeKeyNotification, object: nil, queue: .main
+    ) { [weak self] _ in
+      MainActor.assumeIsolated { Task { await self?.checkStatus() } }
     }
   }
 
@@ -182,6 +190,7 @@ final class Model: NSObject {
   }
 
   private func checkStatus() async {
+    log.info("Checking the server")
     guard
       let data = await post(
         "status",
