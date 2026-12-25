@@ -38,3 +38,5 @@ Dark only. The source of every screen is in `source/`.
 | Accepted, approved tick | `#3FCF8E` |
 
 Font: Inter, falling back to the system font.
+
+Approved by Aman Dalmia on 2026-12-25: `source/expired-link.dc.html`, the page a partner sees for an expired invite or unlock link

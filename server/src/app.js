@@ -83,7 +83,11 @@ document.getElementById('author').textContent = q.work ? q.author + ', ' + q.wor
 </script></body></html>`
 
 const answered = () => page('<h1>Already answered</h1>')
-const expiredPage = () => page('<h1>This link expired</h1>')
+// Matches design/mockups/v1 screen 8: a grey clock and one line.
+const expiredPage = () =>
+  page(
+    '<div class="dot" style="background:#A9B0C6"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#0E1220" stroke-width="2.6" stroke-linecap="round" role="img" aria-label="Expired"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></div><h1>This link expired</h1>',
+  )
 const isExpired = (item, at) =>
   item.status === 'pending' && at - (item.sentAt ?? item.createdAt) > (item.sentAt ? INVITE_TTL : UNLOCK_TTL)
 
