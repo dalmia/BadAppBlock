@@ -32,10 +32,10 @@ async function sha256(s) {
 // because mail apps open links in the background to check them.
 function email(heading, link, yes, no) {
   // A table, because mail apps drop the width and spacing of plain links.
-  const a = (label, style) =>
-    `<td style="padding:0 10px 0 0"><a href="${esc(link)}" style="display:block;width:140px;padding:13px 0;border-radius:10px;text-align:center;font-size:16px;font-weight:600;text-decoration:none;${style}">${label}</a></td>`
+  const a = (label, style, answer) =>
+    `<td style="padding:0 10px 0 0"><a href="${esc(link)}?a=${answer}" style="display:block;width:140px;padding:13px 0;border-radius:10px;text-align:center;font-size:16px;font-weight:600;text-decoration:none;${style}">${label}</a></td>`
   const buttons = link
-    ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>${a(yes, 'background:#2F62F0;color:#FFFFFF')}${a(no, 'border:1px solid #2A3150;color:#F2F4FA')}</tr></table>`
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>${a(yes, 'background:#2F62F0;color:#FFFFFF', 'yes')}${a(no, 'border:1px solid #2A3150;color:#F2F4FA', 'no')}</tr></table>`
     : ''
   return `<div style="background:#0E1220;color:#F2F4FA;font-family:Inter,system-ui,sans-serif;padding:32px"><h1 style="margin:0 0 22px;font-size:22px;font-weight:700;line-height:1.3;color:#F2F4FA">${esc(heading)}</h1>${buttons}</div>`
 }
@@ -86,6 +86,9 @@ async function answer(ok) {
 }
 yes.onclick = () => answer(true);
 no.onclick = () => answer(false);
+// Accept or Approve tapped in the email: ask for the fingerprint straight away.
+// If the browser wants a tap first, the buttons stay on the page.
+if (new URLSearchParams(location.search).get('a') === 'yes' && window.PublicKeyCredential) answer(true);
 </script>`,
   )
 }

@@ -60,7 +60,8 @@ test('an invite sends one email to the partner with a link to the invite page', 
   assert.equal(s.linkIn(s.sent[0]), '/i/tok1')
   assert.match(s.sent[0].html, />Accept</)
   assert.match(s.sent[0].html, />Decline</)
-  assert.equal(s.sent[0].html.match(/href="[^"]*\/i\/tok1"/g).length, 2)
+  assert.match(s.sent[0].html, /href="[^"]*\/i\/tok1\?a=yes"[^>]*>Accept</)
+  assert.match(s.sent[0].html, /href="[^"]*\/i\/tok1\?a=no"[^>]*>Decline</)
   assert.equal(s.record().invite.status, 'pending')
 })
 
@@ -349,4 +350,12 @@ test('after an approval the Mac can turn strict mode off with no email', async (
   await s.status(false)
   assert.equal(s.sent.length, before)
   assert.equal(s.record().strict, false)
+})
+
+test('a page opened from the email Accept button asks for the fingerprint on load', async () => {
+  const s = setup()
+  await s.invite()
+  const page = await (await s.call('/i/tok1?a=yes', undefined, 'GET')).text()
+  assert.match(page, /get\('a'\) === 'yes'/)
+  assert.match(page, />Accept</)
 })
