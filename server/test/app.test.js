@@ -3,9 +3,10 @@ import assert from 'node:assert/strict'
 import { createApp } from '../src/app.js'
 
 const HOUR = 60 * 60 * 1000
+const DAY = 24 * HOUR
 const MAC = { deviceId: 'mac-1', deviceSecret: 'secret-1' }
 
-function setup() {
+function setup({ alertEmail, ownerMailFails } = {}) {
   const store = new Map()
   const kv = {
     get: async (k) => store.get(k) ?? null,
@@ -21,9 +22,13 @@ function setup() {
   let n = 0
   const app = createApp({
     kv,
-    sendEmail: async (m) => void sent.push(m),
+    sendEmail: async (m) => {
+      if (ownerMailFails && m.to === alertEmail) throw new Error('Resend refused')
+      sent.push(m)
+    },
     now: () => time,
     randomToken: () => `tok${++n}`,
+    alertEmail,
   })
   const call = (path, body, method = 'POST') =>
     app.fetch(
@@ -46,7 +51,7 @@ function setup() {
     await accept()
     await status(true)
   }
-  return { app, store, sent, call, record, linkIn, invite, accept, status, strictWithPartner, advance: (ms) => (time += ms) }
+  return { app, store, sent, call, record, linkIn, invite, accept, status, strictWithPartner, advance: (ms) => (time += ms), now: () => time }
 }
 
 test('an invite sends one email to the partner with a link to the invite page', async () => {
@@ -412,4 +417,53 @@ test('after an unlock expires the Mac is told once and can ask again', async () 
   assert.deepEqual((await (await s.status(true)).json()).unlock, { status: 'expired', assertion: null })
   assert.equal((await (await s.status(true)).json()).unlock, null)
   assert.equal((await s.call('/unlock', { ...MAC, challenge: 'chal-3' })).status, 200)
+})
+
+const warnings = (s) => s.sent.filter((m) => m.to === 'owner@example.com')
+
+test('the owner is warned once when the 80th email of the day is sent', async () => {
+  const s = setup({ alertEmail: 'owner@example.com' })
+  s.advance(DAY - (s.now() % DAY) + HOUR) // start of a fresh day
+  for (let i = 1; i <= 85; i++) {
+    if (i % 20 === 1 && i > 1) s.advance(HOUR) // stay under the hourly invite limit
+    const res = await s.call('/invite', { deviceId: `mac-${i}`, deviceSecret: 's', ownerName: 'A', partnerEmail: `p${i}@example.com` })
+    assert.equal(res.status, 200)
+    assert.equal(warnings(s).length, i >= 80 ? 1 : 0)
+  }
+  assert.equal(warnings(s)[0].subject, 'BadAppBlock: 80 of today’s 100 emails sent')
+  assert.equal(warnings(s)[0].fromName, 'BadAppBlock')
+  assert.equal(warnings(s)[0].html, '<p>Resend has sent 80/100 emails today. Upgrade to send more.</p>')
+})
+
+test('the owner is warned once an hour when an invite is refused for the hourly limit', async () => {
+  const s = setup({ alertEmail: 'owner@example.com' })
+  const inviteFrom = (i) => s.call('/invite', { deviceId: `mac-${i}`, deviceSecret: 's', ownerName: 'A', partnerEmail: `p${i}@example.com` })
+  for (let i = 1; i <= 20; i++) await inviteFrom(i)
+  assert.equal((await inviteFrom(21)).status, 429)
+  assert.equal((await inviteFrom(22)).status, 429)
+  assert.equal(warnings(s).length, 1)
+  assert.equal(warnings(s)[0].subject, 'BadAppBlock: an invite was refused')
+  assert.equal(warnings(s)[0].html, '<p>20/20 invites per hour have been exhausted. Raise your limit to prevent invites being refused.</p>')
+  s.advance(HOUR)
+  for (let i = 23; i <= 42; i++) await inviteFrom(i)
+  assert.equal((await inviteFrom(43)).status, 429)
+  assert.equal(warnings(s).length, 2)
+})
+
+test('no warning is sent when no owner address is set', async () => {
+  const s = setup()
+  for (let i = 1; i <= 21; i++) await s.call('/invite', { deviceId: `mac-${i}`, deviceSecret: 's', ownerName: 'A', partnerEmail: `p${i}@example.com` })
+  assert.equal(s.sent.length, 20)
+})
+
+test('an invite still works when the warning email to the owner fails', async () => {
+  const s = setup({ alertEmail: 'owner@example.com', ownerMailFails: true })
+  const inviteFrom = (i) => s.call('/invite', { deviceId: `mac-${i}`, deviceSecret: 's', ownerName: 'A', partnerEmail: `p${i}@example.com` })
+  s.advance(DAY - (s.now() % DAY) + HOUR)
+  for (let i = 1; i <= 80; i++) {
+    if (i % 20 === 1 && i > 1) s.advance(HOUR)
+    assert.equal((await inviteFrom(i)).status, 200)
+  }
+  for (let i = 81; i <= 100; i++) await inviteFrom(i)
+  assert.equal((await inviteFrom(101)).status, 429)
 })

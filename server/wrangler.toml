@@ -10,7 +10,8 @@ workers_dev = false
 [vars]
 EMAIL_FROM = "hello@badappblock.org"
 
-# Secret, set with `npx wrangler secret put RESEND_API_KEY`.
+# Secrets, set with `npx wrangler secret put RESEND_API_KEY` and `npx wrangler secret put ALERT_EMAIL`.
+# ALERT_EMAIL is your own address. It gets a warning when the server nears or hits its email limits.
 
 [[kv_namespaces]]
 binding = "KV"

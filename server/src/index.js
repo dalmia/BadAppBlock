@@ -14,6 +14,7 @@ const appFor = (env) =>
   createApp({
     kv: env.KV,
     sendEmail: (mail) => sendWithResend(env, mail),
+    alertEmail: env.ALERT_EMAIL,
     now: Date.now,
     randomToken: () =>
       btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24))))
