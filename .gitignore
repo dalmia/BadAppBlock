@@ -1,0 +1,21 @@
+# macOS
+.DS_Store
+
+# Xcode
+xcuserdata/
+DerivedData/
+*.xcuserstate
+build/
+
+# Swift packages
+.build/
+.swiftpm/
+
+# Server
+node_modules/
+.wrangler/
+
+# Secrets
+.dev.vars
+*.p12
+.env
