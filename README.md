@@ -16,18 +16,18 @@ macOS 14 or later.
 
 ## Install
 
-1. [Download Bad App Block for Mac](https://github.com/dalmia/BadAppBlock/releases/latest/download/BadAppBlock.dmg)
-2. Add the websites you want to block
+1. [Download Bad App Block for Mac](https://github.com/dalmia/BadAppBlock/releases/latest/download/BadAppBlock.dmg) and open it. Allow it when macOS asks. A shield icon shows up in the menu bar at the top of your screen.
+2. Click the shield, then **New block**. Give it a name, type a website such as `youtube.com` and click **Add**. Switch the block on and click **Save**.
 3. Open any of the websites. They will be blocked.
-4. Invite your partner
-5. Turn on strict mode
-6. Your partner must approve any change
+4. Pick a friend to be your partner. In the **Strict mode** tab, type their email and click **Invite**. They accept from the email, with their fingerprint.
+5. Once they accept, switch on strict mode. Now you cannot change, delete or switch off any block on your own.
+6. To change anything, click **Ask to unlock**. Your partner gets an email, and only they can approve it, with their fingerprint.
 
 ## How it works
 
 Bad App Block adds a network filter to your Mac. The filter checks which website each connection goes to and stops the ones you blocked, so it works in every browser.
 
-With strict mode on, no block can be changed until your partner approves by email, with their fingerprint. Your list of blocked sites stays on your Mac. The server only sends the emails to your partner and keeps their passkey.
+Your list of blocked sites stays on your Mac. The server only sends the emails to your partner and keeps their passkey.
 
 It needs two permissions, and macOS asks for each one:
 
