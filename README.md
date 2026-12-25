@@ -18,7 +18,7 @@ macOS 14 or later.
 
 1. [Download Bad App Block for Mac](https://github.com/dalmia/BadAppBlock/releases/latest/download/BadAppBlock.dmg)
 2. Add the websites you want to block
-3. That's it, now you are blocked
+3. Open any of the websites. They will be blocked.
 4. Invite your partner
 5. Turn on strict mode
 6. Your partner must approve any change
