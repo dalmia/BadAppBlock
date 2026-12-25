@@ -58,8 +58,12 @@ final class BlockedPage: NSObject, AppIPC, @unchecked Sendable {
       guard let url = parts.url else { return }
       // Runs on this queue, not the main one, so the menu bar window never freezes while a
       // browser takes its time to answer.
-      if !Self.replaceTab(site: site, browser: browser, with: url) {
-        DispatchQueue.main.async { NSWorkspace.shared.open(url) }
+      let replaced = Self.replaceTab(site: site, browser: browser, with: url)
+      // The site can be blocked before the browser has put its address in the tab. Look again.
+      self.queue.asyncAfter(deadline: .now() + 1.5) {
+        if !Self.replaceTab(site: site, browser: browser, with: url) && !replaced {
+          DispatchQueue.main.async { NSWorkspace.shared.open(url) }
+        }
       }
     }
   }
