@@ -1,0 +1,2 @@
+// The address of the BadAppBlock server. Replaced with the real address after the server is deployed.
+SERVER_URL = https:/$()/badappblock.example.workers.dev

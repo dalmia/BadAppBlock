@@ -1,0 +1,71 @@
+name: BadAppBlock
+options:
+  deploymentTarget:
+    macOS: "14.0"
+configFiles:
+  Debug: Config.xcconfig
+  Release: Config.xcconfig
+settings:
+  base:
+    DEVELOPMENT_TEAM: 25F66SJG8Z
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ENABLE_HARDENED_RUNTIME: YES
+packages:
+  Core:
+    path: Core
+targets:
+  BadAppBlock:
+    type: application
+    platform: macOS
+    sources: [App]
+    dependencies:
+      - package: Core
+      - target: Filter
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.dalmia.badappblock
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundlePackageType: APPL
+        LSUIElement: true
+        ServerURL: $(SERVER_URL)
+    entitlements:
+      path: App/App.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+        com.apple.developer.system-extension.install: true
+        com.apple.developer.networking.networkextension: [content-filter-provider]
+  Filter:
+    type: system-extension
+    platform: macOS
+    sources: [Filter]
+    dependencies:
+      - package: Core
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.dalmia.badappblock.filter
+        # A system extension's bundle is named after its bundle id.
+        PRODUCT_NAME: $(PRODUCT_BUNDLE_IDENTIFIER)
+        PRODUCT_MODULE_NAME: Filter
+    info:
+      path: Filter/Info.plist
+      properties:
+        # Marks the bundle as a system extension. Without it macOS refuses to install the filter.
+        CFBundlePackageType: SYSX
+        NetworkExtension:
+          NEMachServiceName: $(TeamIdentifierPrefix)com.dalmia.badappblock.filter
+          NEProviderClasses:
+            com.apple.networkextension.filter-data: $(PRODUCT_MODULE_NAME).FilterDataProvider
+    entitlements:
+      path: Filter/Filter.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        # The filter's Mach service name must start with an app group it belongs to.
+        com.apple.security.application-groups: [$(TeamIdentifierPrefix)com.dalmia.badappblock]
+        com.apple.developer.networking.networkextension: [content-filter-provider]
