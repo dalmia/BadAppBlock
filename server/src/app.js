@@ -2,7 +2,7 @@ import { QUOTES } from './quotes.js'
 
 const MINUTE = 60 * 1000
 const INVITE_GAP = 10 * MINUTE
-const SILENCE = 24 * 60 * MINUTE
+const SILENCE = 3 * 24 * 60 * MINUTE
 const HOUR = 60 * MINUTE
 const DAY = 24 * HOUR
 // Caps on invite emails, so nobody can use the server to send spam.
