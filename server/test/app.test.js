@@ -359,3 +359,15 @@ test('a page opened from the email Accept button asks for the fingerprint on loa
   assert.match(page, /get\('a'\) === 'yes'/)
   assert.match(page, />Accept</)
 })
+
+test('the blocked page names BadAppBlock and holds every checked quote', async () => {
+  const s = setup()
+  const res = await s.call('/blocked', undefined, 'GET')
+  assert.equal(res.status, 200)
+  assert.match(res.headers.get('content-type'), /text\/html/)
+  const page = await res.text()
+  assert.match(page, /is blocked by BadAppBlock/)
+  assert.match(page, /Lucius Annaeus Seneca/)
+  assert.match(page, /Amelia Earhart/)
+  assert.match(page, /location\.hash/)
+})

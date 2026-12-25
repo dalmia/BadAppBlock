@@ -41,7 +41,7 @@ It is open source (MIT, see `LICENSE`).
 |---|---|---|
 | `mac/` | The Xcode project: the menu bar app and the filter system extension | Screens call `mac/Core` for every rule |
 | `mac/Core` | A local Swift package with the rules that need no Apple frameworks: does this hostname match a block, may this change happen under strict mode | No `AppKit`, `SwiftUI` or `NetworkExtension` imports. Tested with `swift test` |
-| `server/` | The Cloudflare Worker, plain JavaScript. It sends the partner emails, serves the Accept and Approve pages, saves the partner's passkey, and stores invite and unlock state in Workers KV | The email sender is passed in, so tests use a fake sender. Tested with `node --test` |
+| `server/` | The Cloudflare Worker, plain JavaScript. It sends the partner emails, serves the Accept and Approve pages and the blocked-site quote page (`/blocked#<site>`, quotes in `server/src/quotes.js`), saves the partner's passkey, and stores invite and unlock state in Workers KV | The email sender is passed in, so tests use a fake sender. Tested with `node --test` |
 | `design/` | Design system and approved mockups | Owned by the code owners. The source of truth for every screen |
 
 The server sends the partner emails from the person's own Gmail, using a Google app password. The app password lives in Cloudflare secrets, never in the repo.

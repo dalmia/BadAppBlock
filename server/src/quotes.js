@@ -1,6 +1,6 @@
 // 48 quotes, each checked against the person's own book, speech or letter.
 // Sources: design/mockups/v1/quotes-sources.json
-const QUOTES = [
+export const QUOTES = [
  {
   "text": "It is not that we have a short space of time, but that we waste much of it",
   "author": "Lucius Annaeus Seneca",

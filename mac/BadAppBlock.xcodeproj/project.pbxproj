@@ -17,11 +17,9 @@
 		6D1CA5DAD192278D8DEBA904 /* IPC+Filter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C0053ABA52DB3FE5506E731 /* IPC+Filter.swift */; };
 		8F864377E2B2C7D1D0209695 /* Core in Frameworks */ = {isa = PBXBuildFile; productRef = 578E0E29FF3C4AE8DC66CAB1 /* Core */; };
 		AE3619874E994B9444F2DDB1 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B3580173B4BEF00A4C78A01 /* App.swift */; };
-		C3784939A0E74FE79943A750 /* blocked.html in Resources */ = {isa = PBXBuildFile; fileRef = 56AFAECC20C2BB3F7A4AFC21 /* blocked.html */; };
 		DD55A724AF6F1FD2659FB57E /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0807BF5E8CC1A11654DE8679 /* main.swift */; };
 		EACADAF98DFB5D8ED6D99654 /* FilterDataProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66C0E57A7CB6A1C174A4B164 /* FilterDataProvider.swift */; };
 		EEDFCF78B4C63CF54ABEA3DA /* Views.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3916DBA6BF686A01B672440 /* Views.swift */; };
-		F5C16C68B9CB4163F0034FA0 /* quotes.js in Resources */ = {isa = PBXBuildFile; fileRef = 14E7FE32BBE06BA670A29693 /* quotes.js */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -53,11 +51,9 @@
 		03BF85C8797D9DC1EF1D4775 /* Model.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Model.swift; sourceTree = "<group>"; };
 		0807BF5E8CC1A11654DE8679 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 		11CA22CA4D599E8C8664F3EC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		14E7FE32BBE06BA670A29693 /* quotes.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = quotes.js; sourceTree = "<group>"; };
 		1931E137BC20CCC6D073176C /* Filter.systemextension */ = {isa = PBXFileReference; explicitFileType = "wrapper.system-extension"; includeInIndex = 0; path = Filter.systemextension; sourceTree = BUILT_PRODUCTS_DIR; };
 		485DF033FEFB5959E8F26C3B /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
 		4C0053ABA52DB3FE5506E731 /* IPC+Filter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "IPC+Filter.swift"; sourceTree = "<group>"; };
-		56AFAECC20C2BB3F7A4AFC21 /* blocked.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = blocked.html; sourceTree = "<group>"; };
 		66C0E57A7CB6A1C174A4B164 /* FilterDataProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilterDataProvider.swift; sourceTree = "<group>"; };
 		6B3580173B4BEF00A4C78A01 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		8F8B57B68B93BB709B879E52 /* Core */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Core; path = Core; sourceTree = SOURCE_ROOT; };
@@ -96,11 +92,9 @@
 				A1F4159C0FA76D865EEF2D0C /* App.entitlements */,
 				6B3580173B4BEF00A4C78A01 /* App.swift */,
 				11CA22CA4D599E8C8664F3EC /* Assets.xcassets */,
-				56AFAECC20C2BB3F7A4AFC21 /* blocked.html */,
 				9A8A73339D92EE86B674C3ED /* BlockedPage.swift */,
 				BB68A27C09628356527F7317 /* Info.plist */,
 				03BF85C8797D9DC1EF1D4775 /* Model.swift */,
-				14E7FE32BBE06BA670A29693 /* quotes.js */,
 				D3916DBA6BF686A01B672440 /* Views.swift */,
 			);
 			path = App;
@@ -256,8 +250,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				0DEA0A571235B05B1F9C02AD /* Assets.xcassets in Resources */,
-				C3784939A0E74FE79943A750 /* blocked.html in Resources */,
-				F5C16C68B9CB4163F0034FA0 /* quotes.js in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -367,7 +359,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 25F66SJG8Z;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -445,7 +437,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 25F66SJG8Z;
 				ENABLE_HARDENED_RUNTIME = YES;

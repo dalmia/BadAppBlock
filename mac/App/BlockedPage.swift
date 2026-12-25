@@ -51,8 +51,9 @@ final class BlockedPage: NSObject, AppIPC, @unchecked Sendable {
       // A site loads many things at once. Show the page at most once per site every 30 seconds.
       if let last = self.lastShown[site], Date.now.timeIntervalSince(last) < 30 { return }
       self.lastShown[site] = .now
-      guard let page = Bundle.main.url(forResource: "blocked", withExtension: "html"),
-        var parts = URLComponents(url: page, resolvingAgainstBaseURL: false)
+      // The page lives on our server, so the address bar shows a normal web address.
+      guard let server = Bundle.main.object(forInfoDictionaryKey: "ServerURL") as? String,
+        var parts = URLComponents(string: server + "/blocked")
       else { return }
       parts.fragment = site
       guard let url = parts.url else { return }

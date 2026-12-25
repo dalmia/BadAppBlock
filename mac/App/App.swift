@@ -38,6 +38,10 @@ struct BadAppBlockApp: App {
       window.styleMask = [.titled, .closable]
       window.isReleasedWhenClosed = false
       window.center()
+      // Like the menu bar window, it closes when you click anywhere else.
+      NotificationCenter.default.addObserver(
+        forName: NSWindow.didResignKeyNotification, object: window, queue: .main
+      ) { note in (note.object as? NSWindow)?.orderOut(nil) }
       self.window = window
     }
     NSApp.activate()

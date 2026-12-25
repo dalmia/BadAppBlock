@@ -1,3 +1,5 @@
+import { QUOTES } from './quotes.js'
+
 const MINUTE = 60 * 1000
 const INVITE_GAP = 10 * MINUTE
 const SILENCE = 24 * 60 * MINUTE
@@ -54,6 +56,28 @@ button:disabled{opacity:.6}
 function page(main, script = '') {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BadAppBlock</title><style>${STYLE}</style></head><body><main id="m">${main}</main>${script}</body></html>`
 }
+
+// The page a browser tab turns into when it hits a blocked site. The site name comes after #.
+const BLOCKED_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blocked by BadAppBlock</title><style>
+body{margin:0;min-height:100vh;background:#0E1220;color:#F2F4FA;font-family:Inter,system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center}
+main{max-width:820px;padding:64px 32px;display:flex;flex-direction:column;align-items:center;gap:28px;text-align:center}
+.site{font-size:18px;font-weight:600;color:#A9B0C6}
+figure{margin:24px 0 0;display:flex;flex-direction:column;gap:18px}
+blockquote{margin:0;font-size:40px;font-weight:700;line-height:1.25}
+figcaption{font-size:20px;font-style:italic;color:#A9B0C6}
+@media (max-width:600px){blockquote{font-size:28px}}
+</style></head><body><main>
+<svg width="96" height="96" viewBox="140 110 232 300" role="img" aria-label="BadAppBlock shield"><path d="M256 120 L366 162 V250 C366 322 318 372 256 392 C194 372 146 322 146 250 V162 Z" fill="#2F62F0"/><path d="M196 316 L316 196" stroke="#FFFFFF" stroke-width="30" stroke-linecap="round"/></svg>
+<div class="site" id="site"></div>
+<figure><blockquote id="quote"></blockquote><figcaption id="author"></figcaption></figure>
+</main><script>
+const QUOTES = ${jsData(QUOTES)}
+const site = decodeURIComponent(location.hash.slice(1)) || 'This site'
+document.getElementById('site').textContent = site + ' is blocked by BadAppBlock'
+const q = QUOTES[Math.floor(Math.random() * QUOTES.length)]
+document.getElementById('quote').textContent = '\u201C' + q.text + '\u201D'
+document.getElementById('author').textContent = q.work ? q.author + ', ' + q.work : q.author
+</script></body></html>`
 
 const answered = () => page('<h1>Already answered</h1>')
 
@@ -257,6 +281,7 @@ export function createApp({ kv, sendEmail, now, randomToken }) {
     const url = new URL(request.url)
     const macRoute = { '/invite': invite, '/unlock': unlock, '/status': status }[url.pathname]
     const tokenRoute = url.pathname.match(/^\/([iu])\/([A-Za-z0-9_-]+)$/)
+    if (url.pathname === '/blocked' && request.method === 'GET') return html(BLOCKED_PAGE)
     if (!macRoute && !tokenRoute) return fail(404, 'not found')
     const kind = tokenRoute?.[1] === 'i' ? 'invite' : 'unlock'
     if (tokenRoute && request.method === 'GET') return showPage(kind, tokenRoute[2])
