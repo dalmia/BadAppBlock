@@ -41,3 +41,4 @@ Font: Inter, falling back to the system font.
 
 Approved by Aman Dalmia on 2026-12-25: `source/expired-link.dc.html`, the page a partner sees for an expired invite or unlock link
 Approved by Aman Dalmia on 2026-12-25: the 480-wide window and `source/invite-sent-countdown`, `invite-spinner`, `invite-not-sent`, `partner-remove`, `remove-confirm`, `delete-confirm`, `unlock-spinner`, `spotlight-window` (.dc.html)
+Approved by Aman Dalmia on 2026-12-25: partner emails from "<name> from BadAppBlock" at hello@badappblock.org, with the headings in `source/Email.dc.html` and `source/sender-c10` to `sender-c13` (.dc.html)

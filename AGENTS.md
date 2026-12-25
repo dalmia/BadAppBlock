@@ -44,7 +44,7 @@ It is open source under the MIT Non-AI license (see `LICENSE`): MIT, plus no use
 | `server/` | The Cloudflare Worker, plain JavaScript. It sends the partner emails, serves the Accept and Approve pages and the blocked-site quote page (`/blocked#<site>`, quotes in `server/src/quotes.js`), saves the partner's passkey, and stores invite and unlock state in Workers KV | The email sender is passed in, so tests use a fake sender. Tested with `node --test` |
 | `design/` | Design system and approved mockups | Owned by the code owners. The source of truth for every screen |
 
-The server sends the partner emails from the person's own Gmail, using a Google app password. The app password lives in Cloudflare secrets, never in the repo.
+The server sends the partner emails through Resend, from the address in `EMAIL_FROM` in `server/wrangler.toml`. The sender name is the person's first name, as in "Aman from BadAppBlock". The Resend key lives in Cloudflare secrets, never in the repo.
 
 The Mac app checks every Approve itself: it must be signed with the partner's passkey. So a copy of the email, or a change to the server, cannot unlock strict mode.
 
@@ -115,7 +115,7 @@ The Mac app checks every Approve itself: it must be signed with the partner's pa
 
 ## 10. Don'ts
 
-- Don't commit secrets: the Gmail app password, Cloudflare tokens, `.dev.vars`, signing certificates (`*.p12`).
+- Don't commit secrets: the Resend key, Cloudflare tokens, `.dev.vars`, signing certificates (`*.p12`).
 - Don't add analytics or tracking of any kind.
 - Don't add network calls other than to our own server.
 - Don't add dependencies without a reason in the PR description.

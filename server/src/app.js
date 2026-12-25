@@ -5,7 +5,7 @@ const INVITE_GAP = 10 * MINUTE
 const SILENCE = 3 * 24 * 60 * MINUTE
 const HOUR = 60 * MINUTE
 const DAY = 24 * HOUR
-// Caps on invite emails, so nobody can use the server to send spam from the owner's Gmail.
+// Caps on invite emails, so nobody can use the server to send spam.
 const INVITES_PER_ADDRESS_PER_DAY = 3
 const INVITES_PER_HOUR = 20
 // How long the links in the emails work.
@@ -45,7 +45,10 @@ function email(heading, link, yes, no) {
   return `<div style="background:#0E1220;color:#F2F4FA;font-family:Inter,system-ui,sans-serif;padding:32px"><h1 style="margin:0 0 22px;font-size:22px;font-weight:700;line-height:1.3;color:#F2F4FA">${esc(heading)}</h1>${buttons}</div>`
 }
 
-const stoppedSubject = (rec) => `${rec.ownerName}'s blocker stopped`
+const stoppedSubject = (rec) => `${rec.ownerName} may have uninstalled their app blocker`
+const inviteLine = (name) => `${name} is requesting you to be their accountability partner`
+const unlockLine = (name) => `${name} is requesting to turn off strict mode`
+const fromName = (name) => `${name} from BadAppBlock`
 
 const STYLE = `body{margin:0;background:#0E1220;color:#F2F4FA;font-family:Inter,system-ui,sans-serif}
 main{max-width:390px;margin:0 auto;min-height:100vh;box-sizing:border-box;padding:32px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
@@ -191,8 +194,8 @@ export function createApp({ kv, sendEmail, now, randomToken }) {
     if (counts[0] >= INVITES_PER_ADDRESS_PER_DAY || counts[1] >= INVITES_PER_HOUR) return fail(429, 'too many invites')
     const token = randomToken()
     const ownerName = body.ownerName.trim()
-    const subject = `${ownerName} wants you as their accountability partner`
-    await sendEmail({ to: body.partnerEmail, subject, html: email(subject, `${origin}/i/${token}`, 'Accept', 'Decline') })
+    const subject = inviteLine(ownerName)
+    await sendEmail({ fromName: fromName(ownerName), to: body.partnerEmail, subject, html: email(subject, `${origin}/i/${token}`, 'Accept', 'Decline') })
     await kv.put(perAddress, String(counts[0] + 1), { expirationTtl: 2 * 24 * 60 * 60 })
     await kv.put(perHour, String(counts[1] + 1), { expirationTtl: 2 * 60 * 60 })
     if (rec.invite) await kv.delete(`invite:${rec.invite.token}`)
@@ -227,8 +230,8 @@ export function createApp({ kv, sendEmail, now, randomToken }) {
       return fail(409, 'cannot ask to unlock')
     if (!isB64(body.challenge)) return fail(400, 'bad challenge')
     const token = randomToken()
-    const subject = `${rec.ownerName} wants to turn off strict mode`
-    await sendEmail({ to: rec.partnerEmail, subject, html: email(subject, `${origin}/u/${token}`, 'Approve', 'Deny') })
+    const subject = unlockLine(rec.ownerName)
+    await sendEmail({ fromName: fromName(rec.ownerName), to: rec.partnerEmail, subject, html: email(subject, `${origin}/u/${token}`, 'Approve', 'Deny') })
     if (rec.unlock) await kv.delete(`unlock:${rec.unlock.token}`)
     await kv.put(`unlock:${token}`, id)
     rec.unlock = { token, challenge: body.challenge, status: 'pending', assertion: null, createdAt: now() }
@@ -275,7 +278,7 @@ export function createApp({ kv, sendEmail, now, randomToken }) {
     else if (!rec.strict || rec.mayTurnOff) Object.assign(rec, { strict: false, mayTurnOff: false })
     else if (!rec.alerted && rec.partner) {
       // Strict mode went off on the Mac without an approval. Tell the partner, and keep it on here.
-      await sendEmail({ to: rec.partnerEmail, subject: stoppedSubject(rec), html: email(stoppedSubject(rec)) })
+      await sendEmail({ fromName: fromName(rec.ownerName), to: rec.partnerEmail, subject: stoppedSubject(rec), html: email(stoppedSubject(rec)) })
       rec.alerted = true
     }
     await save(id, rec)
@@ -289,8 +292,8 @@ export function createApp({ kv, sendEmail, now, randomToken }) {
     const { rec } = found
     return html(
       kind === 'invite'
-        ? askPage(`${rec.ownerName} wants you as their accountability partner`, 'Accept', 'Decline', ['Accepted', 'Declined'], { email: rec.partnerEmail }, INVITE_RUN)
-        : askPage(`${rec.ownerName} wants to turn off strict mode`, 'Approve', 'Deny', ['Approved', 'Denied'], { challenge: rec.unlock.challenge, credentialId: rec.partner.credentialId }, UNLOCK_RUN),
+        ? askPage(inviteLine(rec.ownerName), 'Accept', 'Decline', ['Accepted', 'Declined'], { email: rec.partnerEmail }, INVITE_RUN)
+        : askPage(unlockLine(rec.ownerName), 'Approve', 'Deny', ['Approved', 'Denied'], { challenge: rec.unlock.challenge, credentialId: rec.partner.credentialId }, UNLOCK_RUN),
     )
   }
 
@@ -322,7 +325,7 @@ export function createApp({ kv, sendEmail, now, randomToken }) {
       for (const { name } of page.keys) {
         const rec = await load(name)
         if (!rec?.strict || rec.alerted || !rec.partner || now() - rec.lastSeen <= SILENCE) continue
-        await sendEmail({ to: rec.partnerEmail, subject: stoppedSubject(rec), html: email(stoppedSubject(rec)) })
+        await sendEmail({ fromName: fromName(rec.ownerName), to: rec.partnerEmail, subject: stoppedSubject(rec), html: email(stoppedSubject(rec)) })
         rec.alerted = true
         await kv.put(name, JSON.stringify(rec))
       }

@@ -27,10 +27,10 @@ body{margin:0}
 class Component extends DCLogic {
   renderVals() {
     const st=this.props.state ?? 'Invite';
-    if(st==='Blocker stopped') return {subject:'Aman’s blocker stopped',yes:'',no:'',hasButtons:false};
+    if(st==='Blocker stopped') return {subject:'Aman may have uninstalled their app blocker',yes:'',no:'',hasButtons:false};
     return st==='Invite'
-      ?{subject:'Aman wants you as their accountability partner',yes:'Accept',no:'Decline',hasButtons:true}
-      :{subject:'Aman wants to turn off strict mode',yes:'Approve',no:'Deny',hasButtons:true};
+      ?{subject:'Aman is requesting you to be their accountability partner',yes:'Accept',no:'Decline',hasButtons:true}
+      :{subject:'Aman is requesting to turn off strict mode',yes:'Approve',no:'Deny',hasButtons:true};
   }
 }
 </script>
