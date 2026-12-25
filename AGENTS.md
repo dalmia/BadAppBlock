@@ -6,7 +6,7 @@ Read this first.
 ## 1. What this is
 
 BadAppBlock is a Mac menu bar app that blocks websites in every browser on the Mac.
-It is open source (MIT, see `LICENSE`).
+It is open source under the MIT Non-AI license (see `LICENSE`): MIT, plus no use for training AI.
 
 - **Mac only.** No iPhone app.
 - **Websites only.** It does not block Mac apps.

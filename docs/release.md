@@ -81,6 +81,4 @@ The dmg appears on the Releases page, https://github.com/<owner>/BadAppBlock/rel
 
 ## Installing it
 
-1. Download `BadAppBlock.dmg` from the Releases page and open it.
-2. Drag BadAppBlock into Applications, then open it from Applications.
-3. When macOS asks, allow the blocker in System Settings > General > Login Items & Extensions > Network Extensions.
+Follow the [install steps in the README](../README.md#install).
