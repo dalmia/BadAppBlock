@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Strict mode tab</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+button,input{font-family:inherit}
+button{cursor:pointer}
+</style>
+</helmet>
+<div style="width: 360px; height: 560px; box-sizing: border-box; background: {{t.bg}}; color: {{t.ink}}; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 14px; padding: 16px">
+  <nav aria-label="Tabs" style="display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: {{t.card}}; border: 1px solid {{t.line}}">
+    <a href="AppBlocks.dc.html" style="flex: 1; height: 32px; border-radius: 7px; color: {{t.muted}}; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-decoration: none">Blocks</a>
+    <a href="AppStrict.dc.html" aria-current="page" style="flex: 1; height: 32px; border-radius: 7px; background: {{t.accent}}; color: #FFFFFF; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-decoration: none">Strict mode</a>
+  </nav>
+
+  <section aria-label="Partner" style="background: {{t.card}}; border: 1px solid {{t.line}}; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <span style="font-size: 15px; font-weight: 700">Partner</span>
+      <sc-if value="{{hasStatus}}" hint-placeholder-val="{{ true }}">
+        <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: {{statusInk}}">
+          <span style="width: 8px; height: 8px; border-radius: 4px; background: {{statusInk}}"></span>{{status}}
+        </span>
+      </sc-if>
+    </div>
+    <div style="display: flex; gap: 8px">
+      <input aria-label="Partner's email" type="email" placeholder="Email" value="{{email}}" disabled="{{emailLocked}}" style="flex-grow: 1; min-width: 0; height: 40px; box-sizing: border-box; border-radius: 10px; border: 1px solid {{t.line}}; background: {{t.bg}}; color: {{t.ink}}; font-size: 15px; padding: 0 12px">
+      <sc-if value="{{showSend}}" hint-placeholder-val="{{ false }}">
+        <button style="height: 40px; padding: 0 14px; border-radius: 10px; border: none; background: {{t.accent}}; color: #FFFFFF; font-size: 14px; font-weight: 600; flex-shrink: 0">{{sendLabel}}</button>
+      </sc-if>
+    </div>
+  </section>
+
+  <section aria-label="Strict mode" style="background: {{t.card}}; border: 1px solid {{t.line}}; border-radius: 12px; padding: 14px; display: flex; align-items: center; justify-content: space-between">
+    <span style="font-size: 15px; font-weight: 700">Strict mode</span>
+    <button aria-label="Strict mode on or off" aria-pressed="{{strictOn}}" disabled="{{switchLocked}}" style="opacity: {{switchDim}}; width: 52px; height: 30px; border-radius: 15px; border: none; background: {{track}}; position: relative; padding: 0; flex-shrink: 0">
+      <span style="position: absolute; top: 3px; left: {{knob}}; width: 24px; height: 24px; border-radius: 12px; background: #FFFFFF"></span>
+    </button>
+  </section>
+
+  <div style="flex-grow: 1"></div>
+
+  <sc-if value="{{showPending}}" hint-placeholder-val="{{ false }}">
+    <div style="height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 600; color: {{t.wait}}">
+      <span style="width: 8px; height: 8px; border-radius: 4px; background: {{t.wait}}"></span>Pending
+    </div>
+  </sc-if>
+  <sc-if value="{{showToast}}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="align-self: center; display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: #3A1F28; color: {{t.no}}; font-size: 14px; font-weight: 600">
+      <span style="width: 8px; height: 8px; border-radius: 4px; background: {{t.no}}"></span>Your request was denied
+    </div>
+  </sc-if>
+  <sc-if value="{{showAsk}}" hint-placeholder-val="{{ true }}">
+    <button disabled="{{askLocked}}" style="height: 44px; border-radius: 10px; border: none; background: {{t.accent}}; color: #FFFFFF; font-size: 15px; font-weight: 600; opacity: {{askDim}}">Ask to unlock</button>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":["No partner yet","Invite sent","Partner declined","Partner accepted","Strict mode on","Asked to unlock","Partner said no","Partner approved"],"default":"Strict mode on"},"$preview":{"width":360,"height":560}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const D={bg:'#0E1220',card:'#1A2034',line:'#2A3150',ink:'#F2F4FA',muted:'#A9B0C6',accent:'#2F62F0',off:'#3A4260',ok:'#6EE7A8',wait:'#FFC56B',no:'#FF8A8A'};
+    const t=D;
+    const s=this.props.state ?? 'Strict mode on';
+    const mail='partner@gmail.com';
+    const p={
+      'No partner yet':['','',t.muted,'Invite'],
+      'Invite sent':[mail,'Pending',t.wait,'Resend'],
+      'Partner declined':[mail,'Declined',t.no,'Invite']
+    }[s] || [mail,'',t.ok,''];
+    const accepted=!['No partner yet','Invite sent','Partner declined'].includes(s);
+    const on=['Strict mode on','Asked to unlock','Partner said no'].includes(s);
+    const ans={'Asked to unlock':['Pending',t.wait],'Partner said no':['Denied',t.no]}[s];
+    return {t,email:p[0],status:p[1],statusInk:p[2],hasStatus:!!p[1],showSend:!!p[3],sendLabel:p[3],
+      emailLocked:accepted,strictOn:on,switchLocked:!accepted||on,switchDim:(!accepted||on)?0.4:1,
+      track:on?t.accent:t.off,knob:on?'25px':'3px',
+      showAsk:s==='Strict mode on'||s==='Partner said no',askLocked:false,askDim:1,showPending:s==='Asked to unlock',showToast:s==='Partner said no',};
+  }
+}
+</script>
+</body>
+</html>
