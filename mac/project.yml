@@ -11,7 +11,7 @@ settings:
     CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: "6.0"
     MARKETING_VERSION: "1.0"
-    CURRENT_PROJECT_VERSION: "1"
+    CURRENT_PROJECT_VERSION: "2"
     ENABLE_HARDENED_RUNTIME: YES
 packages:
   Core:
@@ -32,6 +32,8 @@ targets:
       path: App/Info.plist
       properties:
         CFBundlePackageType: APPL
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
         LSUIElement: true
         ServerURL: $(SERVER_URL)
         FilterMachService: $(TeamIdentifierPrefix)com.dalmia.badappblock.filter
@@ -61,6 +63,8 @@ targets:
       properties:
         # Marks the bundle as a system extension. Without it macOS refuses to install the filter.
         CFBundlePackageType: SYSX
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
         # The sentence macOS shows when it asks to allow the blocker.
         NSSystemExtensionUsageDescription: Blocks the websites in your blocks, in every browser
         NetworkExtension:
