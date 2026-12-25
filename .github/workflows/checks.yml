@@ -20,3 +20,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: scripts/verify.sh
+
+  mockups:
+    name: Screen changes have an approved mockup
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: scripts/test-check-ui-mockups.sh
+      - run: scripts/check-ui-mockups.sh "origin/${{ github.base_ref }}"

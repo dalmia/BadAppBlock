@@ -81,6 +81,7 @@ The Mac app checks every Approve itself: it must be signed with the partner's pa
 
 - Source of truth: `design/` (the design system and `design/mockups/<feature>/`).
 - **Mockups first.** Any screen you show for review goes through the `feature-mockups` skill. No UI code until one of the code owners approves the mockups.
+- **Enforced on every pull request:** `scripts/check-ui-mockups.sh` fails when screen files change without a line `Approved by <name> on <date>` added under `design/mockups/`. Small tweaks described in chat count too: draw them first.
 - That includes the menu bar window, the partner emails and the Accept and Approve pages.
 - **Dark only.** There is no light theme.
 - **Visual, not wordy:** short labels on buttons, switches for on and off, a coloured dot and one word for a status. No explaining sentences.

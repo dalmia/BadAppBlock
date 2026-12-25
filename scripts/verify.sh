@@ -6,6 +6,10 @@ cd "$(dirname "$0")/.."
 
 step() { printf '\n==> %s\n' "$1"; }
 
+step "Screen changes have an approved mockup"
+scripts/test-check-ui-mockups.sh > /dev/null
+if git rev-parse -q --verify origin/main > /dev/null; then scripts/check-ui-mockups.sh origin/main; else echo "Skipped: no origin/main"; fi
+
 step "Swift format"
 if [ -d mac ]; then swift format lint --strict --recursive mac; else echo "Skipped: no mac/ folder"; fi
 
