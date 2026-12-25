@@ -25,9 +25,9 @@ It needs two permissions, and macOS asks for each one:
 - **Filter network content.** Switch it on in System Settings, then click Allow. This is the filter that blocks sites. It only sees which website a connection goes to, never what is on the page.
 - **Control your browsers.** Lets the app swap a blocked tab in Safari, Chrome, Arc, Edge or Brave for a quote. Without it, or in other browsers, a blocked tab just does not load.
 
-## Run your own copy
+## Self-hosting
 
-To build the app and run your own server, see [docs/run-your-own-copy.md](docs/run-your-own-copy.md).
+To build the app and run your own server, see [docs/self-hosting.md](docs/self-hosting.md).
 
 ## License
 

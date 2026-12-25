@@ -1,4 +1,4 @@
-# Run your own copy
+# Self-hosting
 
 To build Bad App Block yourself and run your own server, you need:
 
