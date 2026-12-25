@@ -30,10 +30,11 @@ To build it yourself and run your own server, you need:
   npx wrangler kv namespace create KV
   ```
 
-  Put the `id` it prints into `server/wrangler.toml`, under `[[kv_namespaces]]`. Then:
+  Put the `id` it prints into `server/wrangler.toml`, under `[[kv_namespaces]]`. Then run these. `ALERT_EMAIL` is your own address, for a warning when the server nears its email limits:
 
   ```bash
   npx wrangler secret put RESEND_API_KEY
+  npx wrangler secret put ALERT_EMAIL
   npx wrangler deploy
   ```
 

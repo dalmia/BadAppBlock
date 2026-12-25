@@ -8,6 +8,8 @@ const DAY = 24 * HOUR
 // Caps on invite emails, so nobody can use the server to send spam.
 const INVITES_PER_ADDRESS_PER_DAY = 3
 const INVITES_PER_HOUR = 20
+// Resend's free plan sends 100 emails a day. The owner is warned at this many.
+const WARN_AT_EMAILS_PER_DAY = 80
 // How long the links in the emails work.
 const INVITE_TTL = 7 * DAY
 const UNLOCK_TTL = DAY
@@ -154,7 +156,19 @@ const UNLOCK_RUN = `async (ok) => {
   return { action: 'approve', authenticatorData: b64(c.response.authenticatorData), clientDataJSON: b64(c.response.clientDataJSON), signature: b64(c.response.signature) };
 }`
 
-export function createApp({ kv, sendEmail, now, randomToken }) {
+export function createApp({ kv, sendEmail: deliver, now, randomToken, alertEmail }) {
+  // Tells the owner, if an address is set, that a limit is near or was hit.
+  const warn = (subject, body) => alertEmail && deliver({ fromName: 'BadAppBlock', to: alertEmail, subject, html: `<p>${esc(body)}</p>` })
+
+  // Sends one email and counts it, so the owner hears before Resend's daily limit is reached.
+  async function sendEmail(mail) {
+    await deliver(mail)
+    const key = `count:sent:${Math.floor(now() / DAY)}`
+    const sent = (Number(await kv.get(key)) || 0) + 1
+    await kv.put(key, String(sent), { expirationTtl: 2 * 24 * 60 * 60 })
+    if (sent === WARN_AT_EMAILS_PER_DAY) await warn('BadAppBlock: 80 of today’s 100 emails sent', 'Resend has sent 80/100 emails today. Upgrade to send more.')
+  }
+
   const load = async (key) => JSON.parse((await kv.get(key)) ?? 'null')
   const save = (id, rec) => kv.put(`device:${id}`, JSON.stringify(rec))
 
@@ -191,6 +205,13 @@ export function createApp({ kv, sendEmail, now, randomToken }) {
     const perAddress = `count:to:${body.partnerEmail.toLowerCase()}:${Math.floor(now() / DAY)}`
     const perHour = `count:all:${Math.floor(now() / HOUR)}`
     const counts = [Number(await kv.get(perAddress)) || 0, Number(await kv.get(perHour)) || 0]
+    if (counts[1] >= INVITES_PER_HOUR) {
+      const warned = `warned:hour:${Math.floor(now() / HOUR)}`
+      if (!(await kv.get(warned))) {
+        await kv.put(warned, '1', { expirationTtl: 2 * 60 * 60 })
+        await warn('BadAppBlock: an invite was refused', `${INVITES_PER_HOUR}/${INVITES_PER_HOUR} invites per hour have been exhausted. Raise your limit to prevent invites being refused.`)
+      }
+    }
     if (counts[0] >= INVITES_PER_ADDRESS_PER_DAY || counts[1] >= INVITES_PER_HOUR) return fail(429, 'too many invites')
     const token = randomToken()
     const ownerName = body.ownerName.trim()
