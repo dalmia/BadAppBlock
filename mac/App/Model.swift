@@ -221,6 +221,9 @@ final class Model: NSObject {
           state.unlockChallenge = nil
         }
         state.unlock = .none
+      } else if unlock.status == "expired" {
+        // The partner did not answer in time. Offer Ask to unlock again.
+        state.unlock = .none
       } else if unlock.status == "denied" {
         state.unlock = .denied
         Task {

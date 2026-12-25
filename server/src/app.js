@@ -8,6 +8,9 @@ const DAY = 24 * HOUR
 // Caps on invite emails, so nobody can use the server to send spam from the owner's Gmail.
 const INVITES_PER_ADDRESS_PER_DAY = 3
 const INVITES_PER_HOUR = 20
+// How long the links in the emails work.
+const INVITE_TTL = 7 * DAY
+const UNLOCK_TTL = DAY
 
 const isStr = (v, max = 500) => typeof v === 'string' && v.length > 0 && v.length <= max
 const isB64 = (v) => isStr(v, 4096) && /^[A-Za-z0-9_-]+$/.test(v)
@@ -80,6 +83,9 @@ document.getElementById('author').textContent = q.work ? q.author + ', ' + q.wor
 </script></body></html>`
 
 const answered = () => page('<h1>Already answered</h1>')
+const expiredPage = () => page('<h1>This link expired</h1>')
+const isExpired = (item, at) =>
+  item.status === 'pending' && at - (item.sentAt ?? item.createdAt) > (item.sentAt ? INVITE_TTL : UNLOCK_TTL)
 
 // Page with two buttons. `run(yes)` in the browser returns the JSON to POST back.
 function askPage(heading, yes, no, words, data, run) {
@@ -150,7 +156,8 @@ export function createApp({ kv, sendEmail, now, randomToken }) {
     const id = await kv.get(`${kind}:${token}`)
     const rec = id && (await load(`device:${id}`))
     const item = rec?.[kind]
-    return item?.token === token && item.status === 'pending' ? { id, rec } : null
+    if (item?.token !== token || item.status !== 'pending') return null
+    return { id, rec, expired: isExpired(item, now()) }
   }
 
   // Checks deviceId and deviceSecret. The first call from a deviceId registers it.
@@ -194,6 +201,7 @@ export function createApp({ kv, sendEmail, now, randomToken }) {
   async function answerInvite(token, body) {
     const found = await byToken('invite', token)
     if (!found) return fail(409, 'already answered')
+    if (found.expired) return fail(410, 'expired')
     const { id, rec } = found
     if (body.action === 'accept') {
       if (!isB64(body.credentialId) || !isB64(body.publicKey)) return fail(400, 'bad key')
@@ -210,7 +218,8 @@ export function createApp({ kv, sendEmail, now, randomToken }) {
   async function unlock(body, origin) {
     const { id, rec, error } = await device(body)
     if (error) return error
-    if (!rec.strict || !rec.partner || rec.unlock?.status === 'pending')
+    const waiting = rec.unlock?.status === 'pending' && !isExpired(rec.unlock, now())
+    if (!rec.strict || !rec.partner || waiting)
       return fail(409, 'cannot ask to unlock')
     if (!isB64(body.challenge)) return fail(400, 'bad challenge')
     const token = randomToken()
@@ -218,7 +227,7 @@ export function createApp({ kv, sendEmail, now, randomToken }) {
     await sendEmail({ to: rec.partnerEmail, subject, html: email(subject, `${origin}/u/${token}`, 'Approve', 'Deny') })
     if (rec.unlock) await kv.delete(`unlock:${rec.unlock.token}`)
     await kv.put(`unlock:${token}`, id)
-    rec.unlock = { token, challenge: body.challenge, status: 'pending', assertion: null }
+    rec.unlock = { token, challenge: body.challenge, status: 'pending', assertion: null, createdAt: now() }
     await save(id, rec)
     return json({ ok: true })
   }
@@ -226,6 +235,7 @@ export function createApp({ kv, sendEmail, now, randomToken }) {
   async function answerUnlock(token, body) {
     const found = await byToken('unlock', token)
     if (!found) return fail(409, 'already answered')
+    if (found.expired) return fail(410, 'expired')
     const { id, rec } = found
     if (body.action === 'approve') {
       const { authenticatorData, clientDataJSON, signature } = body
@@ -247,6 +257,8 @@ export function createApp({ kv, sendEmail, now, randomToken }) {
     const { id, rec, error } = await device(body)
     if (error) return error
     if (typeof body.strict !== 'boolean') return fail(400, 'bad strict')
+    // An unlock nobody answered in time: tell the Mac once, so it offers Ask to unlock again.
+    if (rec.unlock && isExpired(rec.unlock, now())) rec.unlock.status = 'expired'
     const out = {
       partner: rec.invite
         ? { status: rec.invite.status, credentialId: rec.partner?.credentialId ?? null, publicKey: rec.partner?.publicKey ?? null }
@@ -269,6 +281,7 @@ export function createApp({ kv, sendEmail, now, randomToken }) {
   async function showPage(kind, token) {
     const found = await byToken(kind, token)
     if (!found) return html(answered())
+    if (found.expired) return html(expiredPage())
     const { rec } = found
     return html(
       kind === 'invite'

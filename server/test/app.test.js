@@ -371,3 +371,41 @@ test('the blocked page names BadAppBlock and holds every checked quote', async (
   assert.match(page, /Amelia Earhart/)
   assert.match(page, /location\.hash/)
 })
+
+test('an invite link stops working after 7 days and its page says it expired', async () => {
+  const s = setup()
+  await s.invite()
+  s.advance(7 * 24 * HOUR + 1)
+  assert.match(await (await s.call('/i/tok1', undefined, 'GET')).text(), /This link expired/)
+  assert.equal((await s.call('/i/tok1', { action: 'accept', credentialId: 'c', publicKey: 'k' })).status, 410)
+  assert.equal(s.record().partner, null)
+})
+
+test('an invite link still works just before 7 days', async () => {
+  const s = setup()
+  await s.invite()
+  s.advance(7 * 24 * HOUR - 1000)
+  assert.equal((await s.call('/i/tok1', { action: 'decline' })).status, 200)
+})
+
+test('an unlock link stops working after 24 hours and an Approve is refused', async () => {
+  const s = setup()
+  await s.strictWithPartner()
+  await s.call('/unlock', { ...MAC, challenge: 'chal-1' })
+  s.advance(24 * HOUR + 1)
+  assert.match(await (await s.call('/u/tok2', undefined, 'GET')).text(), /This link expired/)
+  const res = await s.call('/u/tok2', { action: 'approve', authenticatorData: 'ad', clientDataJSON: 'cd', signature: 'sig' })
+  assert.equal(res.status, 410)
+  assert.equal(s.record().unlock.status, 'pending')
+})
+
+test('after an unlock expires the Mac is told once and can ask again', async () => {
+  const s = setup()
+  await s.strictWithPartner()
+  await s.call('/unlock', { ...MAC, challenge: 'chal-1' })
+  assert.equal((await s.call('/unlock', { ...MAC, challenge: 'chal-2' })).status, 409)
+  s.advance(24 * HOUR + 1)
+  assert.deepEqual((await (await s.status(true)).json()).unlock, { status: 'expired', assertion: null })
+  assert.equal((await (await s.status(true)).json()).unlock, null)
+  assert.equal((await s.call('/unlock', { ...MAC, challenge: 'chal-3' })).status, 200)
+})
