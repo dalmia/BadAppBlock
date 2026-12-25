@@ -22,6 +22,8 @@ It is open source (MIT, see `LICENSE`).
   - The person types a partner email and taps Invite. The partner gets an email with Accept and Decline.
   - Tapping Accept opens a page from our server. The partner's phone asks for their fingerprint (or face, or screen lock) once. This saves a passkey for them on our server.
   - Only after Accept are they the partner. While the invite waits, the tab shows Pending. If they decline, it shows Declined. Once accepted, no status is shown.
+  - After an invite is sent, the email box is locked and shows the address that was sent. It unlocks when Resend is allowed again, so a typo can be fixed.
+  - While strict mode is off, the partner can be removed (it asks to confirm first), so someone else can be invited.
 - **Strict mode:**
   - Can only be turned on once a partner has accepted.
   - While it is on, no block can be added, edited, deleted or switched on or off, the partner cannot be changed, and strict mode itself cannot be switched off. Locked controls are shown greyed out.

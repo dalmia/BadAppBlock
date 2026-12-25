@@ -124,6 +124,16 @@ final class Model: NSObject {
     return true
   }
 
+  /// Forgets the partner so someone else can be invited. Only while strict mode is off.
+  func removePartner() {
+    guard state.canChangePartner else { return }
+    state.partnerEmail = nil
+    state.partnerStatus = .none
+    state.partnerKey = nil
+    state.partnerCredentialId = nil
+    save()
+  }
+
   func turnOnStrict() {
     guard state.canTurnOnStrict else { return }
     state.strictOn = true

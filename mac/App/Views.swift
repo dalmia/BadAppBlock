@@ -321,6 +321,7 @@ struct StrictView: View {
   @State private var sending = false
   @State private var notSent = false
   @State private var asking = false
+  @State private var askRemove = false
 
   var body: some View {
     let state = model.state
@@ -332,6 +333,17 @@ struct StrictView: View {
         Spacer()
         if notSent {
           Dot(text: "Not sent", color: .no)
+        } else if state.partnerStatus != .none && state.canChangePartner && !askRemove {
+          switch state.partnerStatus {
+          case .pending: Dot(text: "Pending", color: .wait)
+          case .declined: Dot(text: "Declined", color: .no)
+          case .none, .accepted: EmptyView()
+          }
+          Button("Remove") { askRemove = true }
+            .buttonStyle(.plain)
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundStyle(Color.no)
+            .padding(.leading, 10)
         } else {
           switch state.partnerStatus {
           case .pending: Dot(text: "Pending", color: .wait)
@@ -341,12 +353,18 @@ struct StrictView: View {
         }
       }
       HStack(spacing: 8) {
-        // Once accepted, show the address that was sent, never stray typing.
-        Field(
-          placeholder: "Email", text: accepted ? .constant(state.partnerEmail ?? "") : $email,
-          height: 40, fill: .bg
-        )
-        .disabled(accepted || !state.canChangePartner || sending)
+        // Once an invite is out, show the address that was sent, never stray typing.
+        // It unlocks again when Resend is allowed, so a typo can be fixed.
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+          let locked =
+            accepted || !state.canChangePartner || sending
+            || (state.partnerStatus == .pending && state.secondsUntilInvite(now: context.date) > 0)
+          Field(
+            placeholder: "Email", text: locked ? .constant(state.partnerEmail ?? email) : $email,
+            height: 40, fill: .bg
+          )
+          .disabled(locked)
+        }
         if !accepted {
           // Ticks every second so the button can count down to when it works again.
           TimelineView(.periodic(from: .now, by: 1)) { context in
@@ -383,6 +401,24 @@ struct StrictView: View {
     .padding(14)
     .box(.card, radius: 12)
     .onAppear { email = state.partnerEmail ?? "" }
+
+    if askRemove {
+      VStack(alignment: .leading, spacing: 10) {
+        Text("Remove \(state.partnerEmail ?? "partner")?").font(
+          .system(size: 15, weight: .semibold))
+        HStack(spacing: 8) {
+          Button("Cancel") { askRemove = false }.buttonStyle(OutlineButton())
+          Button("Remove") {
+            model.removePartner()
+            email = ""
+            askRemove = false
+          }
+          .buttonStyle(FilledButton(fill: Color(hex: 0xD93B3B)))
+        }
+      }
+      .padding(14)
+      .box(.card, radius: 12, line: Color(hex: 0x5A2A33))
+    }
 
     HStack {
       Text("Strict mode").font(.system(size: 15, weight: .bold))
