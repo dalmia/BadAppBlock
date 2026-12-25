@@ -2,6 +2,10 @@ name = "badappblock"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
 
+# The server's address. The old workers.dev address stays on for Macs that already use it.
+routes = [{ pattern = "app.badappblock.org", custom_domain = true }]
+workers_dev = true
+
 # Secrets, set with `npx wrangler secret put GMAIL_USER` and `npx wrangler secret put GMAIL_APP_PASSWORD`.
 
 [[kv_namespaces]]
