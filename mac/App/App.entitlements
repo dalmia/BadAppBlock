@@ -14,7 +14,17 @@
 	<array>
 		<string>$(TeamIdentifierPrefix)com.dalmia.badappblock</string>
 	</array>
+	<key>com.apple.security.automation.apple-events</key>
+	<true/>
 	<key>com.apple.security.network.client</key>
 	<true/>
+	<key>com.apple.security.temporary-exception.apple-events</key>
+	<array>
+		<string>com.apple.Safari</string>
+		<string>com.google.Chrome</string>
+		<string>company.thebrowser.Browser</string>
+		<string>com.microsoft.edgemac</string>
+		<string>com.brave.Browser</string>
+	</array>
 </dict>
 </plist>

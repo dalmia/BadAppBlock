@@ -22,6 +22,8 @@
 	<string>$(TeamIdentifierPrefix)com.dalmia.badappblock.filter</string>
 	<key>LSUIElement</key>
 	<true/>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Shows the BadAppBlock page in place of a blocked site's tab</string>
 	<key>ServerURL</key>
 	<string>$(SERVER_URL)</string>
 </dict>

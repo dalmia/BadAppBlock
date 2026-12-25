@@ -11,7 +11,7 @@ settings:
     CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: "6.0"
     MARKETING_VERSION: "1.0"
-    CURRENT_PROJECT_VERSION: "2"
+    CURRENT_PROJECT_VERSION: "4"
     ENABLE_HARDENED_RUNTIME: YES
 packages:
   Core:
@@ -37,11 +37,16 @@ targets:
         LSUIElement: true
         ServerURL: $(SERVER_URL)
         FilterMachService: $(TeamIdentifierPrefix)com.dalmia.badappblock.filter
+        NSAppleEventsUsageDescription: Shows the BadAppBlock page in place of a blocked site's tab
     entitlements:
       path: App/App.entitlements
       properties:
         com.apple.security.app-sandbox: true
         com.apple.security.network.client: true
+        # Lets the app swap a blocked tab for the blocked page in these browsers.
+        com.apple.security.automation.apple-events: true
+        com.apple.security.temporary-exception.apple-events:
+          [com.apple.Safari, com.google.Chrome, company.thebrowser.Browser, com.microsoft.edgemac, com.brave.Browser]
         # Lets the app reach the blocker's Mach service, which is named after this group.
         com.apple.security.application-groups: [$(TeamIdentifierPrefix)com.dalmia.badappblock]
         com.apple.developer.system-extension.install: true

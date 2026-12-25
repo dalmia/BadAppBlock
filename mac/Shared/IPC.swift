@@ -5,7 +5,7 @@ import Foundation
   func register(_ reply: @escaping () -> Void)
 }
 
-/// What the blocker tells the app: "I just blocked this site for a browser".
+/// What the blocker tells the app: "I just blocked this site for this browser".
 @objc protocol AppIPC {
-  func blocked(_ site: String)
+  func blocked(_ site: String, browser: String)
 }

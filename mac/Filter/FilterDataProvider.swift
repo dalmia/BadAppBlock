@@ -5,6 +5,8 @@ import NetworkExtension
 import Security
 import os
 
+let log = Logger(subsystem: "com.dalmia.badappblock", category: "filter")
+
 /// Drops every connection to a blocked website. The app sends the hosts in the filter configuration.
 final class FilterDataProvider: NEFilterDataProvider, @unchecked Sendable {
   private let blocklist = OSAllocatedUnfairLock(initialState: Blocklist(blocks: []))
@@ -61,8 +63,10 @@ final class FilterDataProvider: NEFilterDataProvider, @unchecked Sendable {
   private func verdict(_ site: String?, _ flow: NEFilterFlow) -> Bool {
     guard let site else { return false }
     // Chrome's connections come from its helper ("com.google.Chrome.helper"), so match the start.
-    if let app = appIdentifier(flow), Self.browsers.contains(where: { app.hasPrefix($0) }) {
-      FilterListener.shared.tell(site)
+    let app = appIdentifier(flow)
+    log.info("Blocked \(site, privacy: .public) for \(app ?? "unknown app", privacy: .public)")
+    if let app, let browser = Self.browsers.first(where: { app.hasPrefix($0) }) {
+      FilterListener.shared.tell(site, browser: browser)
     }
     return true
   }

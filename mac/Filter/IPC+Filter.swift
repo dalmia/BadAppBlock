@@ -26,14 +26,16 @@ final class FilterListener: NSObject, NSXPCListenerDelegate, FilterIPC, @uncheck
       self?.lock.withLock { if self?.app === c { self?.app = nil } }
     }
     c.resume()
+    log.info("The app connected")
     lock.withLock { app = c }
     return true
   }
 
   func register(_ reply: @escaping () -> Void) { reply() }
 
-  func tell(_ site: String) {
+  func tell(_ site: String, browser: String) {
     let proxy = lock.withLock { app?.remoteObjectProxy as? AppIPC }
-    proxy?.blocked(site)
+    log.info("Telling the app: \(proxy == nil ? "no app connected" : "sent", privacy: .public)")
+    proxy?.blocked(site, browser: browser)
   }
 }
