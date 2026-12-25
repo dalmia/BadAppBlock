@@ -40,8 +40,12 @@ public struct AppState: Codable, Equatable, Sendable {
   public var canAskToUnlock: Bool { strictOn && unlock != .pending }
 
   public func canSendInvite(now: Date) -> Bool {
-    guard !strictOn else { return false }
-    guard let last = lastInviteSent else { return true }
-    return now >= last.addingTimeInterval(10 * 60)
+    !strictOn && secondsUntilInvite(now: now) == 0
+  }
+
+  /// Whole seconds until another invite may be sent, for the Resend countdown. 0 when it may.
+  public func secondsUntilInvite(now: Date) -> Int {
+    guard let last = lastInviteSent else { return 0 }
+    return max(0, Int(last.addingTimeInterval(10 * 60).timeIntervalSince(now).rounded(.up)))
   }
 }

@@ -87,6 +87,9 @@ The Mac app checks every Approve itself: it must be signed with the partner's pa
   - No full stop on one-liners.
   - Never expose internal rules (e.g. how often the app checks).
 - **Contrast:** high everywhere. No low-contrast gray text.
+- **Every button that waits on something** (the server, a browser) shows a spinner in place of its label from the click until the answer, and stays the same width. Then the result shows: a status dot, or a red "Not sent" for a few seconds when it failed. Never leave a click with no visible effect.
+- **A button that is disabled for a while says when it works again**, counting down: `Resend in 9:41`. Never a greyed-out button with no reason.
+- **Window width:** the menu bar window and the app window are 480 wide.
 
 ## 8. Git and PR rules
 

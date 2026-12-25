@@ -137,7 +137,7 @@ struct RootView: View {
       }
     }
     .padding(16)
-    .frame(width: 360, height: 560)
+    .frame(width: 480, height: 560)
     .background(Color.bg)
     .foregroundStyle(Color.ink)
   }
@@ -318,6 +318,9 @@ struct EditBlockView: View {
 struct StrictView: View {
   @Environment(Model.self) private var model
   @State private var email = ""
+  @State private var sending = false
+  @State private var notSent = false
+  @State private var asking = false
 
   var body: some View {
     let state = model.state
@@ -327,31 +330,47 @@ struct StrictView: View {
       HStack {
         Text("Partner").font(.system(size: 15, weight: .bold))
         Spacer()
-        switch state.partnerStatus {
-        case .pending: Dot(text: "Pending", color: .wait)
-        case .declined: Dot(text: "Declined", color: .no)
-        case .none, .accepted: EmptyView()
+        if notSent {
+          Dot(text: "Not sent", color: .no)
+        } else {
+          switch state.partnerStatus {
+          case .pending: Dot(text: "Pending", color: .wait)
+          case .declined: Dot(text: "Declined", color: .no)
+          case .none, .accepted: EmptyView()
+          }
         }
       }
       HStack(spacing: 8) {
         Field(placeholder: "Email", text: $email, height: 40, fill: .bg)
-          .disabled(accepted || !state.canChangePartner)
+          .disabled(accepted || !state.canChangePartner || sending)
         if !accepted {
-          TimelineView(.everyMinute) { context in
+          // Ticks every second so the button can count down to when it works again.
+          TimelineView(.periodic(from: .now, by: 1)) { context in
+            let wait = state.secondsUntilInvite(now: context.date)
             let canSend =
-              state.canSendInvite(now: context.date)
+              state.canSendInvite(now: context.date) && !sending
               && !email.trimmingCharacters(in: .whitespaces).isEmpty
-            Button(state.partnerStatus == .pending ? "Resend" : "Invite") {
-              Task { await model.invite(email.trimmingCharacters(in: .whitespaces)) }
+            let label =
+              wait > 0
+              ? "Resend in \(wait / 60):\(String(format: "%02d", wait % 60))"
+              : state.partnerStatus == .pending ? "Resend" : "Invite"
+            Button {
+              send()
+            } label: {
+              ZStack {
+                // Keeps the button the same width while the spinner shows.
+                Text(label).opacity(sending ? 0 : 1)
+                if sending { ProgressView().controlSize(.small).tint(.white) }
+              }
+              .font(.system(size: 14, weight: .semibold).monospacedDigit())
+              .foregroundStyle(.white)
+              .padding(.horizontal, 14)
+              .frame(height: 40)
+              .background(Color.accent, in: RoundedRectangle(cornerRadius: 10))
             }
             .buttonStyle(.plain)
-            .font(.system(size: 14, weight: .semibold))
-            .foregroundStyle(.white)
-            .padding(.horizontal, 14)
-            .frame(height: 40)
-            .background(Color.accent, in: RoundedRectangle(cornerRadius: 10))
             .disabled(!canSend)
-            .opacity(canSend ? 1 : 0.4)
+            .opacity(canSend || sending ? 1 : 0.4)
           }
           .fixedSize()
         }
@@ -385,8 +404,32 @@ struct StrictView: View {
         .background(Color(hex: 0x3A1F28), in: Capsule())
     }
     if state.canAskToUnlock {
-      Button("Ask to unlock") { Task { await model.askToUnlock() } }
-        .buttonStyle(FilledButton(height: 44, size: 15))
+      Button {
+        Task {
+          asking = true
+          await model.askToUnlock()
+          asking = false
+        }
+      } label: {
+        ZStack {
+          Text("Ask to unlock").opacity(asking ? 0 : 1)
+          if asking { ProgressView().controlSize(.small).tint(.white) }
+        }
+      }
+      .buttonStyle(FilledButton(height: 44, size: 15))
+      .disabled(asking)
+    }
+  }
+
+  private func send() {
+    Task {
+      sending = true
+      let sent = await model.invite(email.trimmingCharacters(in: .whitespaces))
+      sending = false
+      guard !sent else { return }
+      notSent = true
+      try? await Task.sleep(for: .seconds(4))
+      notSent = false
     }
   }
 }

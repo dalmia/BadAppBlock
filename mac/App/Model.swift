@@ -105,8 +105,9 @@ final class Model: NSObject {
 
   // MARK: Partner and strict mode
 
-  func invite(_ email: String) async {
-    guard state.canSendInvite(now: .now) else { return }
+  /// True when the server sent the invite.
+  @discardableResult func invite(_ email: String) async -> Bool {
+    guard state.canSendInvite(now: .now) else { return false }
     let ownerName = NSFullUserName().split(separator: " ").first.map(String.init) ?? NSUserName()
     guard
       await post(
@@ -115,11 +116,12 @@ final class Model: NSObject {
           "deviceId": device.deviceId, "deviceSecret": device.deviceSecret,
           "ownerName": ownerName, "partnerEmail": email,
         ]) != nil
-    else { return }
+    else { return false }
     state.partnerEmail = email
     state.partnerStatus = .pending
     state.lastInviteSent = .now
     save()
+    return true
   }
 
   func turnOnStrict() {
@@ -129,8 +131,9 @@ final class Model: NSObject {
     Task { await checkStatus() }
   }
 
-  func askToUnlock() async {
-    guard state.canAskToUnlock else { return }
+  /// True when the server sent the unlock request.
+  @discardableResult func askToUnlock() async -> Bool {
+    guard state.canAskToUnlock else { return false }
     let challenge = Self.random32()
     state.unlockChallenge = challenge
     save()
@@ -141,9 +144,10 @@ final class Model: NSObject {
           "deviceId": device.deviceId, "deviceSecret": device.deviceSecret,
           "challenge": Base64URL.encode(challenge),
         ]) != nil
-    else { return }
+    else { return false }
     state.unlock = .pending
     save()
+    return true
   }
 
   private struct StatusReply: Decodable {

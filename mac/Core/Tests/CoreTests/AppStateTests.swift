@@ -74,3 +74,14 @@ import Testing
     #expect(back == s)
   }
 }
+
+@Test("the resend countdown runs from 10 minutes down to zero after an invite")
+func resendCountdown() {
+  let sent = Date(timeIntervalSince1970: 1_000_000)
+  let state = AppState(lastInviteSent: sent)
+  #expect(state.secondsUntilInvite(now: sent) == 600)
+  #expect(state.secondsUntilInvite(now: sent.addingTimeInterval(19.2)) == 581)
+  #expect(state.secondsUntilInvite(now: sent.addingTimeInterval(600)) == 0)
+  #expect(state.secondsUntilInvite(now: sent.addingTimeInterval(9999)) == 0)
+  #expect(AppState().secondsUntilInvite(now: sent) == 0)
+}
