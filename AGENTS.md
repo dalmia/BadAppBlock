@@ -17,6 +17,7 @@ It is open source under the MIT Non-AI license (see `LICENSE`): MIT, plus no use
 - **Blocks:** the person makes several blocks. Each block has a name, a list of websites and an on/off switch. Editing a block is saved only on **Save**. Deleting a block asks to confirm first. No schedules, no time limits, no pause.
 - **Websites:** blocking `youtube.com` also blocks every subdomain, such as `m.youtube.com`. It never blocks a look-alike such as `notyoutube.com`.
 - **Every browser:** blocking is done by a content filter (`NEFilterDataProvider`) inside a system extension, so Safari, Chrome, Firefox and the rest are all covered.
+- **Opens at login:** the first time the app opens from Applications, it adds itself to Open at Login. If the person removes it there, it stays removed. When it opens at login, only the menu bar icon shows, not the window.
 - **Apple's own domains can never be blocked**, so the Mac keeps working.
 - **Accountability partner:**
   - The person types a partner email and taps Invite. The partner gets an email with Accept and Decline.

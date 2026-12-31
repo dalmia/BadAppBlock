@@ -34,6 +34,8 @@ It needs two permissions:
 - **Filter network content.** This is the filter that blocks sites.
 - **Control your browsers.** Lets the app swap a blocked tab with a motivational quote tab.
 
+It opens by itself when you log in. To stop that, remove it from Open at Login in System Settings > General > Login Items.
+
 ## Self-hosting
 
 To build the app and run your own server, see [docs/self-hosting.md](docs/self-hosting.md).
