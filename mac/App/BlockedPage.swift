@@ -12,6 +12,9 @@ final class BlockedPage: NSObject, AppIPC, @unchecked Sendable {
 
   func start() {
     queue.async { self.connect() }
+    timer.schedule(deadline: .now() + 5, repeating: 5)
+    timer.setEventHandler { [weak self] in self?.checkTabs() }
+    timer.resume()
   }
 
   private func connect() {
@@ -51,24 +54,14 @@ final class BlockedPage: NSObject, AppIPC, @unchecked Sendable {
   /// Called by the app when blocks change. Checks open tabs at once, then every 5 seconds.
   func update(sites: [String]) {
     queue.async {
-      let first = self.sites.isEmpty && self.timer == nil
       self.sites = sites
       self.checkTabs()
-      if first { self.startTimer() }
     }
   }
 
-  private var timer: DispatchSourceTimer?
-
   /// A browser can show a blocked site from its own saved copy without connecting, which the
   /// blocker never sees. So open tabs are checked every 5 seconds too.
-  private func startTimer() {
-    let t = DispatchSource.makeTimerSource(queue: queue)
-    t.schedule(deadline: .now() + 5, repeating: 5)
-    t.setEventHandler { [weak self] in self?.checkTabs() }
-    t.resume()
-    timer = t
-  }
+  private lazy var timer = DispatchSource.makeTimerSource(queue: queue)
 
   func blocked(_ site: String, browser: String) {
     log.info("Blocker says \(site, privacy: .public) was blocked in \(browser, privacy: .public)")
@@ -83,18 +76,16 @@ final class BlockedPage: NSObject, AppIPC, @unchecked Sendable {
       // at most once per site every 30 seconds.
       if let last = self.lastShown[site], Date.now.timeIntervalSince(last) < 30 { return }
       self.lastShown[site] = .now
-      if let url = Self.pageURL(site) { DispatchQueue.main.async { NSWorkspace.shared.open(url) } }
+      if let url = URL(string: Self.page + site) {
+        DispatchQueue.main.async { NSWorkspace.shared.open(url) }
+      }
     }
   }
 
   /// The quote page on our server, so the address bar shows a normal web address.
-  private static func pageURL(_ site: String) -> URL? {
-    guard let server = Bundle.main.object(forInfoDictionaryKey: "ServerURL") as? String,
-      var parts = URLComponents(string: server + "/blocked")
-    else { return nil }
-    parts.fragment = site
-    return parts.url
-  }
+  /// Site names hold only letters, digits, dots and dashes, so they need no escaping.
+  private static let page =
+    (Bundle.main.object(forInfoDictionaryKey: "ServerURL") as! String) + "/blocked#"
 
   /// Browsers that let another app change a tab's address. Firefox does not.
   private static let scriptable = [
@@ -106,7 +97,8 @@ final class BlockedPage: NSObject, AppIPC, @unchecked Sendable {
   /// allows it. Runs on this queue, never the main one, so the window never freezes.
   /// Browsers that are not open are left alone, so this never opens one.
   private func checkTabs() {
-    guard !sites.isEmpty, let page = Self.pageURL("x")?.absoluteString.dropLast(1) else { return }
+    guard !sites.isEmpty else { return }
+    let page = Self.page
     let list = sites.map { "\"\($0)\"" }.joined(separator: ", ")
     for browser in Self.scriptable
     where !NSRunningApplication.runningApplications(withBundleIdentifier: browser).isEmpty {
