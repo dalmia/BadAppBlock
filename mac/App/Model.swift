@@ -3,6 +3,7 @@ import Core
 import Foundation
 import NetworkExtension
 import Observation
+import ServiceManagement
 import SystemExtensions
 import os
 
@@ -44,6 +45,7 @@ final class Model: NSObject {
       try? JSONEncoder().encode(device).write(to: deviceFile, options: .atomic)
     }
     super.init()
+    addToLoginItemsOnce()
 
     let request = OSSystemExtensionRequest.activationRequest(
       forExtensionWithIdentifier: (Bundle.main.bundleIdentifier ?? "") + ".filter", queue: .main)
@@ -266,6 +268,23 @@ final class Model: NSObject {
   private func save() {
     try? JSONEncoder().encode(state).write(
       to: folder.appending(path: "state.json"), options: .atomic)
+  }
+
+  // MARK: Open at login
+
+  private func addToLoginItemsOnce() {
+    let key = "addedToLoginItems"
+    guard
+      LoginItem.shouldAdd(
+        appPath: Bundle.main.bundlePath, alreadyAdded: UserDefaults.standard.bool(forKey: key))
+    else { return }
+    do {
+      if SMAppService.mainApp.status != .enabled { try SMAppService.mainApp.register() }
+      UserDefaults.standard.set(true, forKey: key)
+      log.info("Added to Open at Login")
+    } catch {
+      log.error("Could not add to Open at Login: \(error, privacy: .public)")
+    }
   }
 
   private static func random32() -> Data {
