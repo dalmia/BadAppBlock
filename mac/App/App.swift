@@ -22,7 +22,10 @@ struct BadAppBlockApp: App {
   private var window: NSWindow?
 
   func applicationDidFinishLaunching(_ notification: Notification) {
-    showWindow()
+    // Opened at login: only the menu bar icon shows.
+    let launch = NSAppleEventManager.shared().currentAppleEvent?.paramDescriptor(
+      forKeyword: keyAEPropData)
+    if launch?.enumCodeValue != keyAELaunchedAsLogInItem { showWindow() }
   }
 
   func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {

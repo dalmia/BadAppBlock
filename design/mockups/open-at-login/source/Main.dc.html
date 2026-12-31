@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>First time the new version opens</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1000px; height: 720px; position: relative; overflow: hidden; background: #2B3350; font-family: -apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif">
+<dc-import name="MenuBar" show-icon="{{ true }}" hint-size="1000px,28px"></dc-import>
+<div style="position: absolute; left: 160px; top: 84px; border-radius: 10px; box-shadow: 0 20px 60px rgba(0,0,0,0.5)">
+<dc-import name="Window" hint-size="480px,592px"></dc-import>
+</div>
+<div style="position: absolute; top: 40px; right: 12px; width: 320px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 12px; background: #2C3140; border: 1px solid #3A4260; border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.4)">
+<div style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 9px; background: #2F62F0; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 L13.5 3.5 V8 C13.5 11 11 13.3 8 14.5 C5 13.3 2.5 11 2.5 8 V3.5 Z" fill="none" stroke="#FFFFFF" stroke-width="1.3" stroke-linejoin="round"></path><path d="M8 1.5 L2.5 3.5 V8 C2.5 11 5 13.3 8 14.5 Z" fill="#FFFFFF"></path></svg>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<div style="font-size: 13px; font-weight: 700; color: #F2F4FA">Login Item Added</div>
+<div style="font-size: 13px; color: #D5DAE8">BadAppBlock</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1000,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
