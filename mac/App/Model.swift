@@ -52,7 +52,7 @@ final class Model: NSObject {
     request.delegate = self
     OSSystemExtensionManager.shared.submitRequest(request)
     blockedPage.start()
-    blockedPage.update(sites: Blocklist(blocks: state.blocks).hosts)
+    blockedPage.update(sites: hosts)
 
     Task {
       while true {
@@ -64,13 +64,7 @@ final class Model: NSObject {
     // Also check the moment the window opens, so a partner's answer shows straight away.
     NotificationCenter.default.addObserver(
       forName: NSWindow.didBecomeKeyNotification, object: nil, queue: .main
-    ) { [weak self] _ in
-      MainActor.assumeIsolated { self?.windowOpened() }
-    }
-  }
-
-  private func windowOpened() {
-    Task { await checkStatus() }
+    ) { [weak self] _ in Task { await self?.checkStatus() } }
   }
 
   // MARK: Blocks
@@ -99,9 +93,11 @@ final class Model: NSObject {
     blocksChanged()
   }
 
+  private var hosts: [String] { Blocklist(blocks: state.blocks).hosts }
+
   private func blocksChanged() {
     save()
-    blockedPage.update(sites: Blocklist(blocks: state.blocks).hosts)
+    blockedPage.update(sites: hosts)
     Task { await saveFilter() }
   }
 
@@ -112,7 +108,7 @@ final class Model: NSObject {
     config.filterSockets = true
     config.filterPackets = false
     config.organization = "BadAppBlock"
-    config.vendorConfiguration = ["hosts": Blocklist(blocks: state.blocks).hosts]
+    config.vendorConfiguration = ["hosts": hosts]
     manager.providerConfiguration = config
     manager.localizedDescription = "BadAppBlock"
     manager.isEnabled = true
@@ -243,10 +239,7 @@ final class Model: NSObject {
         state.unlock = .denied
         Task {
           try? await Task.sleep(for: .seconds(5))
-          if state.unlock == .denied {
-            state.unlock = .none
-            save()
-          }
+          if state.unlock == .denied { state.unlock = .none }
         }
       }
     }
