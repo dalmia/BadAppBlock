@@ -62,9 +62,7 @@ final class Model: NSObject {
     // Also check the moment the window opens, so a partner's answer shows straight away.
     NotificationCenter.default.addObserver(
       forName: NSWindow.didBecomeKeyNotification, object: nil, queue: .main
-    ) { [weak self] _ in
-      MainActor.assumeIsolated { _ = Task { await self?.checkStatus() } }
-    }
+    ) { [weak self] _ in Task { await self?.checkStatus() } }
   }
 
   // MARK: Blocks

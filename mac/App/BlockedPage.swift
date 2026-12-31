@@ -98,7 +98,6 @@ final class BlockedPage: NSObject, AppIPC, @unchecked Sendable {
   /// Browsers that are not open are left alone, so this never opens one.
   private func checkTabs() {
     guard !sites.isEmpty else { return }
-    let page = Self.page
     let list = sites.map { "\"\($0)\"" }.joined(separator: ", ")
     for browser in Self.scriptable
     where !NSRunningApplication.runningApplications(withBundleIdentifier: browser).isEmpty {
@@ -109,10 +108,10 @@ final class BlockedPage: NSObject, AppIPC, @unchecked Sendable {
             try
               repeat with t in tabs of w
                 set u to URL of t
-                if u does not start with "\(page)" then
+                if u does not start with "\(Self.page)" then
                   repeat with s in {\(list)}
                     if u contains ("://" & s) or u contains ("." & s) then
-                      set URL of t to "\(page)" & s
+                      set URL of t to "\(Self.page)" & s
                       exit repeat
                     end if
                   end repeat
